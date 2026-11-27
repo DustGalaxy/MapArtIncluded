@@ -2,6 +2,8 @@ package com.midnull.mapartingame.convert;
 
 import com.midnull.mapartingame.palette.BlockPalette;
 import java.util.Objects;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Full configuration for image preprocessing, framing, color matching, and dithering.
@@ -11,6 +13,7 @@ public record ConversionOptions(
 	int mapsHigh,
 	ScaleMode scaleMode,
 	int backgroundArgb,
+	Block emptyBlock,
 	double zoom,
 	double panX,
 	double panY,
@@ -31,6 +34,7 @@ public record ConversionOptions(
 			throw new IllegalArgumentException("Map grid dimensions must be positive: " + mapsWide + "x" + mapsHigh);
 		}
 		Objects.requireNonNull(scaleMode, "scaleMode");
+		emptyBlock = emptyBlock == null ? Blocks.AIR : emptyBlock;
 		Objects.requireNonNull(palette, "palette");
 		Objects.requireNonNull(dithering, "dithering");
 		Objects.requireNonNull(colorMetric, "colorMetric");
@@ -52,6 +56,7 @@ public record ConversionOptions(
 		private int mapsHigh = 1;
 		private ScaleMode scaleMode = ScaleMode.FIT_CONTAIN;
 		private int backgroundArgb = ImageResizer.DEFAULT_BACKGROUND_ARGB;
+		private Block emptyBlock = Blocks.AIR;
 		private double zoom = 1.0;
 		private double panX = 0.0;
 		private double panY = 0.0;
@@ -87,8 +92,15 @@ public record ConversionOptions(
 			return this;
 		}
 
+		public Builder emptyBlock(Block emptyBlock) {
+			this.emptyBlock = emptyBlock == null ? Blocks.AIR : emptyBlock;
+			return this;
+		}
+
 		public Builder backgroundFill(BackgroundFill fill) {
-			this.backgroundArgb = Objects.requireNonNull(fill, "fill").argb();
+			Objects.requireNonNull(fill, "fill");
+			this.backgroundArgb = fill.argb();
+			this.emptyBlock = fill.emptyBlock();
 			return this;
 		}
 
@@ -151,6 +163,7 @@ public record ConversionOptions(
 				this.mapsHigh,
 				this.scaleMode,
 				this.backgroundArgb,
+				this.emptyBlock,
 				this.zoom,
 				this.panX,
 				this.panY,

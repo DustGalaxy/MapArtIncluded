@@ -197,4 +197,25 @@ public final class LitematicExporter {
 		tag.putInt("z", z);
 		return tag;
 	}
+
+	/**
+	 * Sanitizes a schematic/export file stem while preserving Unicode letters (such as Cyrillic) and spaces.
+	 */
+	public static String sanitizeFileName(String raw) {
+		if (raw == null) {
+			return "";
+		}
+		String cleaned = raw.trim().replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]+", "_");
+		// Windows forbids trailing dots or spaces in filenames.
+		cleaned = cleaned.replaceAll("[. ]+$", "");
+		if (cleaned.isEmpty()) {
+			return "";
+		}
+		String upper = cleaned.toUpperCase(java.util.Locale.ROOT);
+		if (upper.equals("CON") || upper.equals("PRN") || upper.equals("AUX") || upper.equals("NUL")
+			|| upper.matches("COM[1-9]|LPT[1-9]")) {
+			return "_" + cleaned;
+		}
+		return cleaned;
+	}
 }

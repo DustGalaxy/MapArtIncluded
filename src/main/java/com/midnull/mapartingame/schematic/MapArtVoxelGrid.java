@@ -57,106 +57,42 @@ public final class MapArtVoxelGrid {
 		return build(conversion, new VoxelBuildOptions(true, noobLineBlock, supportBlock, SupportMode.DEPENDENT_ONLY));
 	}
 
+	private record ColumnLayout(
+		int sizeX,
+		int sizeY,
+		int sizeZ,
+		int[][] relY,
+		boolean[][] needSupport,
+		BlockState[][] pixelStates,
+		MapArtConversionResult effectiveConversion
+	) {
+	}
+
 	public static MapArtVoxelGrid build(MapArtConversionResult conversion, VoxelBuildOptions options) {
 		Objects.requireNonNull(conversion, "conversion");
 		Objects.requireNonNull(options, "options");
 
-		int width = conversion.width();
-		int mapHeight = conversion.height();
-		boolean includeNoob = options.includeNoobLine();
-		int zOffset = includeNoob ? 1 : 0;
-		int sizeX = width;
-		int sizeZ = mapHeight + zOffset;
+		ColumnLayout layout = computeColumnLayout(conversion, options);
+		int sizeX = layout.sizeX();
+		int sizeY = layout.sizeY();
+		int sizeZ = layout.sizeZ();
 
-		int[][] relY = new int[sizeX][sizeZ];
-		boolean[][] needSupport = new boolean[sizeX][sizeZ];
-		BlockState[][] pixelStates = new BlockState[sizeX][sizeZ];
-		int maxNormalizedY = 0;
-
-		BlockState noobState = prepareBlockState(options.noobLineBlock());
 		BlockState supportState = prepareBlockState(options.supportBlock());
-		boolean supportAll = options.supportMode() == SupportMode.ALL_PIXELS;
-		int maxHeight = options.maxHeight() > 0 ? Math.max(2, options.maxHeight()) : 0;
-
-		for (int x = 0; x < sizeX; x++) {
-			int colMinY = Integer.MAX_VALUE;
-			int colMaxY = Integer.MIN_VALUE;
-
-			if (includeNoob) {
-				relY[x][0] = 0;
-				pixelStates[x][0] = noobState;
-				needSupport[x][0] = !noobState.isAir() && (supportAll || needsSupport(options.noobLineBlock()));
-				colMinY = needSupport[x][0] ? -1 : 0;
-				colMaxY = 0;
-			}
-
-			for (int mapZ = 0; mapZ < mapHeight; mapZ++) {
-				int z = mapZ + zOffset;
-				PaletteShade shade = conversion.pixelAt(x, mapZ);
-				int delta = switch (shade.brightness()) {
-					case LOW -> -1;
-					case NORMAL -> 0;
-					case HIGH -> 1;
-					case LOWEST -> -2;
-				};
-				int prevY = z > 0 ? relY[x][z - 1] : 0;
-				int y = prevY + delta;
-
-				Block pixelBlock = shade.block();
-				BlockState pixelState = prepareBlockState(pixelBlock);
-				pixelStates[x][z] = pixelState;
-				boolean requiresSupport = !pixelState.isAir() && (supportAll || needsSupport(pixelBlock));
-				needSupport[x][z] = requiresSupport;
-
-				int lowestRequired = requiresSupport ? y - 1 : y;
-				if (colMinY == Integer.MAX_VALUE) {
-					colMinY = lowestRequired;
-					colMaxY = y;
-				} else {
-					int nextMin = Math.min(colMinY, lowestRequired);
-					int nextMax = Math.max(colMaxY, y);
-					if (maxHeight > 0 && (nextMax - nextMin + 1) > maxHeight) {
-						// Wrap monotonic climbs/descents back into the bounded column window so sizeY <= maxHeight.
-						if (delta > 0) {
-							y = colMinY + (requiresSupport ? 1 : 0);
-						} else if (delta < 0) {
-							y = colMaxY;
-						}
-						lowestRequired = requiresSupport ? y - 1 : y;
-						colMinY = Math.min(colMinY, lowestRequired);
-						colMaxY = Math.max(colMaxY, y);
-					} else {
-						colMinY = nextMin;
-						colMaxY = nextMax;
-					}
-				}
-				relY[x][z] = y;
-			}
-
-			if (colMinY == Integer.MAX_VALUE) {
-				colMinY = 0;
-				colMaxY = 0;
-			}
-
-			// Normalize column so lowest placed block (or support) sits at y = 0.
-			for (int z = 0; z < sizeZ; z++) {
-				relY[x][z] -= colMinY;
-			}
-			maxNormalizedY = Math.max(maxNormalizedY, colMaxY - colMinY);
-		}
-
-		int sizeY = maxNormalizedY + 1;
 		BlockState air = Blocks.AIR.defaultBlockState();
 		BlockState[] grid = new BlockState[sizeX * sizeY * sizeZ];
 		java.util.Arrays.fill(grid, air);
 
 		for (int x = 0; x < sizeX; x++) {
 			for (int z = 0; z < sizeZ; z++) {
-				int y = relY[x][z];
+				BlockState state = layout.pixelStates()[x][z];
+				if (state.isAir()) {
+					continue;
+				}
+				int y = layout.relY()[x][z];
 				int mainIdx = litematicIndex(x, y, z, sizeX, sizeZ);
-				grid[mainIdx] = pixelStates[x][z];
+				grid[mainIdx] = state;
 
-				if (needSupport[x][z]) {
+				if (layout.needSupport()[x][z]) {
 					int supportIdx = litematicIndex(x, y - 1, z, sizeX, sizeZ);
 					grid[supportIdx] = supportState;
 				}
@@ -180,15 +116,159 @@ public final class MapArtVoxelGrid {
 			)
 			.forEach(entry -> sortedCounts.put(entry.getKey(), entry.getValue()));
 
-		// Recompute actual map brightness from placed relY steps so height-wrap seams are shown honestly in preview.
+		return new MapArtVoxelGrid(
+			sizeX,
+			sizeY,
+			sizeZ,
+			grid,
+			placed,
+			Collections.unmodifiableMap(sortedCounts),
+			layout.effectiveConversion()
+		);
+	}
+
+	/**
+	 * Fast lightweight preview calculation of actual map brightness after height clamping,
+	 * without allocating the full 3D BlockState[] volume.
+	 */
+	public static MapArtConversionResult computeEffectiveConversion(MapArtConversionResult conversion, VoxelBuildOptions options) {
+		Objects.requireNonNull(conversion, "conversion");
+		Objects.requireNonNull(options, "options");
+		return computeColumnLayout(conversion, options).effectiveConversion();
+	}
+
+	private static ColumnLayout computeColumnLayout(MapArtConversionResult conversion, VoxelBuildOptions options) {
+		int width = conversion.width();
+		int mapHeight = conversion.height();
+		boolean includeNoob = options.includeNoobLine();
+		int zOffset = includeNoob ? 1 : 0;
+		int sizeX = width;
+		int sizeZ = mapHeight + zOffset;
+
+		int[][] relY = new int[sizeX][sizeZ];
+		boolean[][] needSupport = new boolean[sizeX][sizeZ];
+		BlockState[][] pixelStates = new BlockState[sizeX][sizeZ];
+		int maxNormalizedY = 0;
+
+		BlockState air = Blocks.AIR.defaultBlockState();
+		BlockState noobState = prepareBlockState(options.noobLineBlock());
+		boolean supportAll = options.supportMode() == SupportMode.ALL_PIXELS;
+		int maxHeight = options.maxHeight() > 0 ? Math.max(2, options.maxHeight()) : 0;
+
+		for (int x = 0; x < sizeX; x++) {
+			int colMinY = Integer.MAX_VALUE;
+			int colMaxY = Integer.MIN_VALUE;
+
+			if (includeNoob) {
+				boolean needNoobHere = !conversion.pixelAt(x, 0).isMapTransparent() && !noobState.isAir();
+				if (needNoobHere) {
+					relY[x][0] = 0;
+					pixelStates[x][0] = noobState;
+					needSupport[x][0] = supportAll || needsSupport(options.noobLineBlock());
+					colMinY = needSupport[x][0] ? -1 : 0;
+					colMaxY = 0;
+				} else {
+					relY[x][0] = 0;
+					pixelStates[x][0] = air;
+					needSupport[x][0] = false;
+				}
+			}
+
+			for (int mapZ = 0; mapZ < mapHeight; mapZ++) {
+				int z = mapZ + zOffset;
+				PaletteShade shade = conversion.pixelAt(x, mapZ);
+				if (shade.isAir()) {
+					pixelStates[x][z] = air;
+					needSupport[x][z] = false;
+					relY[x][z] = 0;
+					continue;
+				}
+
+				boolean northHasBlock = z > 0 && !pixelStates[x][z - 1].isAir();
+				int prevY = northHasBlock ? relY[x][z - 1] : 0;
+				if (shade.isMapTransparent()) {
+					// Transparent non-air blocks (e.g. glass) stay flat and never get support blocks beneath them.
+					BlockState glassState = prepareBlockState(shade.block());
+					pixelStates[x][z] = glassState;
+					needSupport[x][z] = false;
+					int y = (colMinY == Integer.MAX_VALUE) ? 0 : Math.max(colMinY, Math.min(colMaxY, prevY));
+					relY[x][z] = y;
+					if (colMinY == Integer.MAX_VALUE) {
+						colMinY = y;
+						colMaxY = y;
+					} else {
+						colMinY = Math.min(colMinY, y);
+						colMaxY = Math.max(colMaxY, y);
+					}
+					continue;
+				}
+
+				int delta = switch (shade.brightness()) {
+					case LOW -> -1;
+					case NORMAL -> 0;
+					case HIGH -> 1;
+					case LOWEST -> -2;
+				};
+				int y = prevY + delta;
+
+				Block pixelBlock = shade.block();
+				BlockState pixelState = prepareBlockState(pixelBlock);
+				pixelStates[x][z] = pixelState;
+				boolean requiresSupport = !pixelState.isAir() && (supportAll || needsSupport(pixelBlock));
+				needSupport[x][z] = requiresSupport;
+
+				int lowestRequired = requiresSupport ? y - 1 : y;
+				if (colMinY == Integer.MAX_VALUE) {
+					colMinY = lowestRequired;
+					colMaxY = y;
+				} else {
+					int nextMin = Math.min(colMinY, lowestRequired);
+					int nextMax = Math.max(colMaxY, y);
+					if (maxHeight > 0 && (nextMax - nextMin + 1) > maxHeight) {
+						// Flatten to previous Y (NORMAL, delta = 0) at the height boundary instead of spiking to opposite tone.
+						int minAllowedY = colMinY + (requiresSupport ? 1 : 0);
+						int baseY = northHasBlock ? prevY : 0;
+						y = Math.max(minAllowedY, Math.min(colMaxY, baseY));
+						lowestRequired = requiresSupport ? y - 1 : y;
+						colMinY = Math.min(colMinY, lowestRequired);
+						colMaxY = Math.max(colMaxY, y);
+					} else {
+						colMinY = nextMin;
+						colMaxY = nextMax;
+					}
+				}
+				relY[x][z] = y;
+			}
+
+			if (colMinY == Integer.MAX_VALUE) {
+				colMinY = 0;
+				colMaxY = 0;
+			}
+
+			// Normalize column so lowest placed block (or support) sits at y = 0.
+			for (int z = 0; z < sizeZ; z++) {
+				if (!pixelStates[x][z].isAir()) {
+					relY[x][z] -= colMinY;
+				}
+			}
+			maxNormalizedY = Math.max(maxNormalizedY, colMaxY - colMinY);
+		}
+
+		int sizeY = maxNormalizedY + 1;
+
+		// Recompute actual map brightness from placed relY steps so height clamping is shown honestly in preview.
 		PaletteShade[] effectiveShades = new PaletteShade[width * mapHeight];
 		boolean anyShadeChanged = false;
 		for (int x = 0; x < width; x++) {
 			for (int mapZ = 0; mapZ < mapHeight; mapZ++) {
 				int z = mapZ + zOffset;
 				PaletteShade original = conversion.pixelAt(x, mapZ);
+				if (original.isMapTransparent()) {
+					effectiveShades[mapZ * width + x] = original;
+					continue;
+				}
 				MapColor.Brightness actualBrightness;
-				if (z == 0) {
+				if (z == 0 || pixelStates[x][z - 1].isAir()) {
 					actualBrightness = original.brightness();
 				} else {
 					int actualDelta = relY[x][z] - relY[x][z - 1];
@@ -212,7 +292,7 @@ public final class MapArtVoxelGrid {
 			? new MapArtConversionResult(conversion.mapsWide(), conversion.mapsHigh(), conversion.staircaseMode(), effectiveShades)
 			: conversion;
 
-		return new MapArtVoxelGrid(sizeX, sizeY, sizeZ, grid, placed, Collections.unmodifiableMap(sortedCounts), effective);
+		return new ColumnLayout(sizeX, sizeY, sizeZ, relY, needSupport, pixelStates, effective);
 	}
 
 	public static int litematicIndex(int x, int y, int z, int sizeX, int sizeZ) {

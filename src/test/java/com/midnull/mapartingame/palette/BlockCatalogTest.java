@@ -70,4 +70,25 @@ class BlockCatalogTest {
 		}
 		assertTrue(matches.stream().anyMatch(m -> !m.sameMapColor()));
 	}
+
+	@Test
+	void versionFilteringExcludesNewerBlocksPerTargetVersion() {
+		assertTrue(BlockCatalog.isAvailableIn(Blocks.POPLAR_PLANKS, TargetGameVersion.MC_26_3));
+		assertFalse(BlockCatalog.isAvailableIn(Blocks.POPLAR_PLANKS, TargetGameVersion.MC_1_21_4));
+		assertTrue(BlockCatalog.isAvailableIn(Blocks.PALE_OAK_PLANKS, TargetGameVersion.MC_1_21_4));
+		assertFalse(BlockCatalog.isAvailableIn(Blocks.PALE_OAK_PLANKS, TargetGameVersion.MC_1_21_1));
+		assertTrue(BlockCatalog.isAvailableIn(Blocks.TUFF_BRICKS, TargetGameVersion.MC_1_21_1));
+		assertFalse(BlockCatalog.isAvailableIn(Blocks.TUFF_BRICKS, TargetGameVersion.MC_1_20_1));
+		assertTrue(BlockCatalog.isAvailableIn(Blocks.CHERRY_PLANKS, TargetGameVersion.MC_1_20_1));
+		assertFalse(BlockCatalog.isAvailableIn(Blocks.CHERRY_PLANKS, TargetGameVersion.MC_1_19_4));
+		assertTrue(BlockCatalog.isAvailableIn(Blocks.MUD_BRICKS, TargetGameVersion.MC_1_19_4));
+		assertFalse(BlockCatalog.isAvailableIn(Blocks.MUD_BRICKS, TargetGameVersion.MC_1_18_2));
+		assertTrue(BlockCatalog.isAvailableIn(Blocks.DEEPSLATE, TargetGameVersion.MC_1_18_2));
+		assertFalse(BlockCatalog.isAvailableIn(Blocks.DEEPSLATE, TargetGameVersion.MC_1_16_5));
+
+		List<BlockCatalog.CatalogEntry> blocks1201 = BlockCatalog.search("planks", false, false, TargetGameVersion.MC_1_20_1);
+		assertTrue(blocks1201.stream().anyMatch(e -> e.block() == Blocks.CHERRY_PLANKS));
+		assertFalse(blocks1201.stream().anyMatch(e -> e.block() == Blocks.PALE_OAK_PLANKS));
+		assertFalse(blocks1201.stream().anyMatch(e -> e.block() == Blocks.POPLAR_PLANKS));
+	}
 }

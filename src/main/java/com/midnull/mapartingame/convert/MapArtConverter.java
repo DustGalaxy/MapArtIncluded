@@ -3,6 +3,7 @@ package com.midnull.mapartingame.convert;
 import com.midnull.mapartingame.palette.BlockPalette;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Converts a PixelImage into quantized MapColor/Block pixels using CIELAB matching and dithering.
@@ -113,18 +114,19 @@ public final class MapArtConverter {
 		PixelImage prepared = prepareInputImage(source, options);
 		double strength = options.ditheringStrength();
 		ColorMetric metric = options.colorMetric();
+		PaletteShade cutoutShade = options.emptyBlock() == Blocks.GLASS ? PaletteShade.GLASS : PaletteShade.EMPTY;
 
 		PaletteShade[] output;
 		if (options.dithering() == DitheringAlgorithm.NONE || strength <= 1e-6) {
-			output = convertNearest(prepared, shades, metric);
+			output = convertNearest(prepared, shades, metric, cutoutShade);
 		} else {
 			output = switch (options.dithering()) {
-				case NONE -> convertNearest(prepared, shades, metric);
-				case ORDERED_BAYER_4X4 -> convertBayer(prepared, shades, BAYER_4X4, 4, 16.0, strength, metric);
-				case ORDERED_BAYER_8X8 -> convertBayer(prepared, shades, BAYER_8X8, 8, 64.0, strength, metric);
-				case FLOYD_STEINBERG -> convertErrorDiffusion(prepared, shades, FLOYD_STEINBERG_KERNEL, strength, metric);
-				case ATKINSON -> convertErrorDiffusion(prepared, shades, ATKINSON_KERNEL, strength, metric);
-				case SIERRA_LITE -> convertErrorDiffusion(prepared, shades, SIERRA_LITE_KERNEL, strength, metric);
+				case NONE -> convertNearest(prepared, shades, metric, cutoutShade);
+				case ORDERED_BAYER_4X4 -> convertBayer(prepared, shades, BAYER_4X4, 4, 16.0, strength, metric, cutoutShade);
+				case ORDERED_BAYER_8X8 -> convertBayer(prepared, shades, BAYER_8X8, 8, 64.0, strength, metric, cutoutShade);
+				case FLOYD_STEINBERG -> convertErrorDiffusion(prepared, shades, FLOYD_STEINBERG_KERNEL, strength, metric, cutoutShade);
+				case ATKINSON -> convertErrorDiffusion(prepared, shades, ATKINSON_KERNEL, strength, metric, cutoutShade);
+				case SIERRA_LITE -> convertErrorDiffusion(prepared, shades, SIERRA_LITE_KERNEL, strength, metric, cutoutShade);
 			};
 		}
 
@@ -144,14 +146,15 @@ public final class MapArtConverter {
 			int runStart = 0;
 			while (runStart < height) {
 				PaletteShade first = pixels[runStart * width + x];
-				if (first.brightness() == net.minecraft.world.level.material.MapColor.Brightness.NORMAL) {
+				if (first.isMapTransparent() || first.brightness() == net.minecraft.world.level.material.MapColor.Brightness.NORMAL) {
 					runStart++;
 					continue;
 				}
 				int runEnd = runStart + 1;
 				while (runEnd < height) {
 					PaletteShade next = pixels[runEnd * width + x];
-					if (next.mapColor() != first.mapColor()
+					if (next.isMapTransparent()
+						|| next.mapColor() != first.mapColor()
 						|| next.brightness() != first.brightness()
 						|| next.block() != first.block()) {
 						break;
@@ -173,7 +176,7 @@ public final class MapArtConverter {
 		}
 	}
 
-	private static PaletteShade[] convertNearest(PixelImage image, List<PaletteShade> shades, ColorMetric metric) {
+	private static PaletteShade[] convertNearest(PixelImage image, List<PaletteShade> shades, ColorMetric metric, PaletteShade cutoutShade) {
 		int width = image.width();
 		int height = image.height();
 		PaletteShade[] result = new PaletteShade[width * height];
@@ -181,6 +184,10 @@ public final class MapArtConverter {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				int argb = image.getPixel(x, y);
+				if (((argb >>> 24) & 0xFF) < 128) {
+					result[y * width + x] = cutoutShade;
+					continue;
+				}
 				result[y * width + x] = findNearestLab(
 					(argb >>> 16) & 0xFF,
 					(argb >>> 8) & 0xFF,
@@ -200,7 +207,8 @@ public final class MapArtConverter {
 		int matrixSize,
 		double divisor,
 		double strength,
-		ColorMetric metric
+		ColorMetric metric,
+		PaletteShade cutoutShade
 	) {
 		int width = image.width();
 		int height = image.height();
@@ -211,6 +219,10 @@ public final class MapArtConverter {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				int argb = image.getPixel(x, y);
+				if (((argb >>> 24) & 0xFF) < 128) {
+					result[y * width + x] = cutoutShade;
+					continue;
+				}
 				double threshold = (matrix[y & mask][x & mask] + 0.5) / divisor - 0.5;
 				int delta = (int) Math.round(threshold * spread);
 
@@ -228,18 +240,21 @@ public final class MapArtConverter {
 		List<PaletteShade> shades,
 		ErrorTap[] kernel,
 		double strength,
-		ColorMetric metric
+		ColorMetric metric,
+		PaletteShade cutoutShade
 	) {
 		int width = image.width();
 		int height = image.height();
 		float[] bufR = new float[width * height];
 		float[] bufG = new float[width * height];
 		float[] bufB = new float[width * height];
+		boolean[] opaque = new boolean[width * height];
 
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				int idx = y * width + x;
 				int argb = image.getPixel(x, y);
+				opaque[idx] = ((argb >>> 24) & 0xFF) >= 128;
 				bufR[idx] = (argb >>> 16) & 0xFF;
 				bufG[idx] = (argb >>> 8) & 0xFF;
 				bufB[idx] = argb & 0xFF;
@@ -256,6 +271,10 @@ public final class MapArtConverter {
 
 			for (int x = xStart; x != xEnd; x += xStep) {
 				int idx = y * width + x;
+				if (!opaque[idx]) {
+					result[idx] = cutoutShade;
+					continue;
+				}
 				int r = clampChannel(Math.round(bufR[idx]));
 				int g = clampChannel(Math.round(bufG[idx]));
 				int b = clampChannel(Math.round(bufB[idx]));
@@ -272,6 +291,7 @@ public final class MapArtConverter {
 						bufR,
 						bufG,
 						bufB,
+						opaque,
 						width,
 						height,
 						x + tap.dx() * xStep,
@@ -291,6 +311,7 @@ public final class MapArtConverter {
 		float[] bufR,
 		float[] bufG,
 		float[] bufB,
+		boolean[] opaque,
 		int width,
 		int height,
 		int x,
@@ -304,6 +325,9 @@ public final class MapArtConverter {
 			return;
 		}
 		int idx = y * width + x;
+		if (!opaque[idx]) {
+			return;
+		}
 		bufR[idx] = clampFloat(bufR[idx] + errR * weight);
 		bufG[idx] = clampFloat(bufG[idx] + errG * weight);
 		bufB[idx] = clampFloat(bufB[idx] + errB * weight);

@@ -20,8 +20,14 @@ public final class BlockPalettePresets {
 	}
 
 	public static BlockPalette get(BlockPalettePreset preset) {
+		return get(preset, TargetGameVersion.MC_26_3);
+	}
+
+	public static BlockPalette get(BlockPalettePreset preset, TargetGameVersion version) {
 		Objects.requireNonNull(preset, "preset");
-		return CACHE.computeIfAbsent(preset, BlockPalettePresets::buildPalette);
+		Objects.requireNonNull(version, "version");
+		BlockPalette base = CACHE.computeIfAbsent(preset, BlockPalettePresets::buildPalette);
+		return base.forVersion(version);
 	}
 
 	private static BlockPalette buildPalette(BlockPalettePreset preset) {

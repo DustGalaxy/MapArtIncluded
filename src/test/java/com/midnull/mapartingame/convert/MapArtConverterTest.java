@@ -181,6 +181,42 @@ class MapArtConverterTest {
 		assertEquals(MapColor.Brightness.NORMAL, flattened.pixelAt(63, 127).brightness());
 	}
 
+	@Test
+	void voidAndGlassBackgroundFillsEmitTransparentShadesWithoutDarkBleed() {
+		BlockPalette concrete = BlockPalettePresets.get(BlockPalettePreset.CONCRETE);
+		int redNormal = MapColor.COLOR_RED.calculateARGBColor(MapColor.Brightness.NORMAL);
+		PixelImage wideRed = new PixelImage(128, 64, filledArray(128 * 64, redNormal));
+
+		MapArtConversionResult voidResult = MapArtConverter.convert(
+			wideRed,
+			ConversionOptions.builder(concrete)
+				.scaleMode(ScaleMode.FIT_CONTAIN)
+				.backgroundFill(BackgroundFill.VOID)
+				.dithering(DitheringAlgorithm.FLOYD_STEINBERG)
+				.build()
+		);
+		assertTrue(voidResult.pixelAt(0, 0).isAir());
+		assertTrue(voidResult.pixelAt(0, 127).isAir());
+		assertEquals(0x00000000, voidResult.previewArgbAt(0, 0));
+		assertTrue(!voidResult.blockCounts().containsKey(Blocks.AIR));
+		assertEquals(Blocks.CONCRETE.red(), voidResult.pixelAt(64, 32).block());
+		assertEquals(Blocks.CONCRETE.red(), voidResult.pixelAt(64, 64).block());
+
+		MapArtConversionResult glassResult = MapArtConverter.convert(
+			wideRed,
+			ConversionOptions.builder(concrete)
+				.scaleMode(ScaleMode.FIT_CONTAIN)
+				.backgroundFill(BackgroundFill.GLASS)
+				.dithering(DitheringAlgorithm.FLOYD_STEINBERG)
+				.build()
+		);
+		assertEquals(Blocks.GLASS, glassResult.pixelAt(0, 0).block());
+		assertTrue(glassResult.pixelAt(0, 0).isMapTransparent());
+		assertEquals(0x00000000, glassResult.previewArgbAt(0, 0));
+		assertEquals(Blocks.CONCRETE.red(), glassResult.pixelAt(64, 64).block());
+		assertTrue(glassResult.blockCounts().getOrDefault(Blocks.GLASS, 0) > 0);
+	}
+
 	private static int[] filledArray(int length, int value) {
 		int[] arr = new int[length];
 		java.util.Arrays.fill(arr, value);

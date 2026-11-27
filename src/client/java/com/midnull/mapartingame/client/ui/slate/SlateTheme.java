@@ -3,6 +3,7 @@ package com.midnull.mapartingame.client.ui.slate;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * Design tokens and drawing utilities for the Modern Dark Slate UI theme.
@@ -37,6 +38,65 @@ public final class SlateTheme {
 	public static void drawCard(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int bgColor, int borderColor) {
 		graphics.fill(x, y, x + width, y + height, bgColor);
 		graphics.outline(x, y, width, height, borderColor);
+	}
+
+	/**
+	 * Draws a standardized MapColor swatch (3 staircase tone stripes in 3D mode, single NORMAL tone in 2D mode).
+	 */
+	public static void drawMapColorSwatch(
+		GuiGraphicsExtractor graphics,
+		int x,
+		int y,
+		int width,
+		int height,
+		MapColor color,
+		boolean staircaseMode,
+		boolean dimmed
+	) {
+		if (staircaseMode) {
+			int w1 = width / 3;
+			int w2 = (width - w1) / 2;
+			int cLow = applyDim(color.calculateARGBColor(MapColor.Brightness.LOW), dimmed);
+			int cMid = applyDim(color.calculateARGBColor(MapColor.Brightness.NORMAL), dimmed);
+			int cHigh = applyDim(color.calculateARGBColor(MapColor.Brightness.HIGH), dimmed);
+			graphics.fill(x, y, x + w1, y + height, cLow);
+			graphics.fill(x + w1, y, x + w1 + w2, y + height, cMid);
+			graphics.fill(x + w1 + w2, y, x + width, y + height, cHigh);
+		} else {
+			int cMid = applyDim(color.calculateARGBColor(MapColor.Brightness.NORMAL), dimmed);
+			graphics.fill(x, y, x + width, y + height, cMid);
+		}
+		graphics.outline(x, y, width, height, dimmed ? BORDER_SUBTLE : BORDER_HOVER);
+	}
+
+	/**
+	 * Draws a dark subtle checkerboard pattern for transparent/cutout regions and swatches.
+	 */
+	public static void drawCheckerboard(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int cellSize) {
+		int step = Math.max(2, cellSize);
+		graphics.fill(x, y, x + width, y + height, INPUT_BG);
+		for (int py = 0; py < height; py += step) {
+			int h = Math.min(step, height - py);
+			int rowParity = (py / step) & 1;
+			for (int px = 0; px < width; px += step) {
+				if (((px / step) & 1) == rowParity) {
+					continue;
+				}
+				int w = Math.min(step, width - px);
+				graphics.fill(x + px, y + py, x + px + w, y + py + h, SURFACE_BG);
+			}
+		}
+	}
+
+	private static int applyDim(int argb, boolean dimmed) {
+		if (!dimmed) {
+			return argb;
+		}
+		int a = (argb >>> 24) & 0xFF;
+		int r = ((argb >>> 16) & 0xFF) / 3;
+		int g = ((argb >>> 8) & 0xFF) / 3;
+		int b = (argb & 0xFF) / 3;
+		return (a << 24) | (r << 16) | (g << 8) | b;
 	}
 
 	/**

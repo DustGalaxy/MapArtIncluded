@@ -127,4 +127,33 @@ public final class BlockPalette {
 		List<BlockPaletteEntry> kept = this.orderedEntries.stream().filter(predicate).toList();
 		return new BlockPalette(this.preset, kept);
 	}
+
+	/**
+	 * Returns a new BlockPalette containing only blocks compatible with targetVersion,
+	 * substituting compatible candidates in the same MapColor whenever possible.
+	 */
+	public BlockPalette forVersion(TargetGameVersion targetVersion) {
+		Objects.requireNonNull(targetVersion, "targetVersion");
+		if (targetVersion == TargetGameVersion.MC_26_3) {
+			return this;
+		}
+		List<BlockPaletteEntry> migrated = new ArrayList<>(this.orderedEntries.size());
+		for (BlockPaletteEntry entry : this.orderedEntries) {
+			List<Block> compatible = entry.availableBlocks().stream()
+				.filter(block -> BlockCatalog.isAvailableIn(block, targetVersion))
+				.toList();
+			if (compatible.isEmpty()) {
+				compatible = BlockCatalog.blocksForColor(entry.mapColor(), false, false, targetVersion).stream()
+					.map(BlockCatalog.CatalogEntry::block)
+					.toList();
+			}
+			if (!compatible.isEmpty()) {
+				Block selected = BlockCatalog.isAvailableIn(entry.selectedBlock(), targetVersion)
+					? entry.selectedBlock()
+					: compatible.getFirst();
+				migrated.add(new BlockPaletteEntry(entry.mapColor(), selected, compatible));
+			}
+		}
+		return new BlockPalette(this.preset, migrated);
+	}
 }

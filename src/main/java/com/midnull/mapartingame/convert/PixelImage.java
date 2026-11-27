@@ -31,22 +31,36 @@ public final class PixelImage {
 	}
 
 	public static PixelImage load(Path path) throws IOException {
+		return load(path, false);
+	}
+
+	public static PixelImage loadPreservingAlpha(Path path) throws IOException {
+		return load(path, true);
+	}
+
+	private static PixelImage load(Path path, boolean preserveAlpha) throws IOException {
 		Objects.requireNonNull(path, "path");
 		try (InputStream stream = Files.newInputStream(path)) {
-			return fromBufferedImage(ImageIO.read(stream));
+			return fromBufferedImage(ImageIO.read(stream), preserveAlpha);
 		}
 	}
 
 	public static PixelImage fromBufferedImage(BufferedImage image) throws IOException {
+		return fromBufferedImage(image, false);
+	}
+
+	public static PixelImage fromBufferedImage(BufferedImage image, boolean preserveAlpha) throws IOException {
 		if (image == null) {
 			throw new IOException("Unsupported or unreadable image format");
 		}
 		int w = image.getWidth();
 		int h = image.getHeight();
 		int[] raw = image.getRGB(0, 0, w, h, null, 0, w);
-		// Composite transparent pixels over white so PNG icons/logos remain clean on maps.
-		for (int i = 0; i < raw.length; i++) {
-			raw[i] = compositeOverWhite(raw[i]);
+		if (!preserveAlpha) {
+			// Composite transparent pixels over white for opaque callers/thumbnails.
+			for (int i = 0; i < raw.length; i++) {
+				raw[i] = compositeOverWhite(raw[i]);
+			}
 		}
 		return new PixelImage(w, h, raw);
 	}

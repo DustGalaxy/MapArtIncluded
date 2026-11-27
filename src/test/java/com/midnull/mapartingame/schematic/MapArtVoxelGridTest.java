@@ -123,18 +123,53 @@ class MapArtVoxelGridTest {
 
 		MapArtConversionResult tall = new MapArtConversionResult(1, 2, true, pixels);
 
-		MapArtVoxelGrid capped64 = MapArtVoxelGrid.build(
-			tall,
-			new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.DEPENDENT_ONLY, 64)
-		);
+		VoxelBuildOptions limit64 = new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.DEPENDENT_ONLY, 64);
+		MapArtVoxelGrid capped64 = MapArtVoxelGrid.build(tall, limit64);
 		assertEquals(64, capped64.sizeY());
-		assertEquals(MapColor.Brightness.LOW, capped64.effectiveConversion().pixelAt(0, 63).brightness());
 		assertEquals(MapColor.Brightness.HIGH, capped64.effectiveConversion().pixelAt(0, 62).brightness());
+		assertEquals(MapColor.Brightness.NORMAL, capped64.effectiveConversion().pixelAt(0, 63).brightness());
+		assertEquals(
+			capped64.effectiveConversion().previewArgbAt(0, 63),
+			MapArtVoxelGrid.computeEffectiveConversion(tall, limit64).previewArgbAt(0, 63)
+		);
 
 		MapArtVoxelGrid cappedAllSupports = MapArtVoxelGrid.build(
 			tall,
 			new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.ALL_PIXELS, 64)
 		);
 		assertEquals(64, cappedAllSupports.sizeY());
+	}
+
+	@Test
+	void voidAndGlassCutoutsOmitSupportsAndStrayNoobLineBlocks() {
+		PaletteShade white = PaletteShade.of(MapColor.SNOW, MapColor.Brightness.NORMAL, Blocks.CONCRETE.white());
+
+		// Map with all-AIR pixels except (x=1, mapZ=0..1)
+		PaletteShade[] voidPixels = new PaletteShade[128 * 128];
+		java.util.Arrays.fill(voidPixels, PaletteShade.EMPTY);
+		voidPixels[1] = white;
+		voidPixels[128 + 1] = white;
+		MapArtConversionResult voidConv = new MapArtConversionResult(1, 1, true, voidPixels);
+		MapArtVoxelGrid voidGrid = MapArtVoxelGrid.build(
+			voidConv,
+			new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.ALL_PIXELS, 320)
+		);
+		assertTrue(voidGrid.getBlockState(0, 0, 0).isAir()); // No stray noob-line in empty column x=0
+		assertEquals(Blocks.COBBLESTONE.defaultBlockState(), voidGrid.getBlockState(1, 1, 0)); // Noob-line present for x=1
+		assertTrue(voidGrid.effectiveConversion().pixelAt(0, 0).isAir());
+		assertEquals(6, voidGrid.nonAirCount()); // noob-line + its support + 2 whites + 2 supports (under column x=1 only)
+
+		// Map with GLASS pixels under ALL_PIXELS: glass must NOT get cobblestone support below it!
+		PaletteShade[] glassPixels = new PaletteShade[128 * 128];
+		java.util.Arrays.fill(glassPixels, PaletteShade.GLASS);
+		MapArtConversionResult glassConv = new MapArtConversionResult(1, 1, false, glassPixels);
+		MapArtVoxelGrid glassGrid = MapArtVoxelGrid.build(
+			glassConv,
+			new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.ALL_PIXELS, 320)
+		);
+		assertEquals(1, glassGrid.sizeY());
+		assertEquals(Blocks.GLASS.defaultBlockState(), glassGrid.getBlockState(0, 0, 1));
+		assertEquals(128 * 128, glassGrid.nonAirCount());
+		assertTrue(!glassGrid.materialCounts().containsKey(Blocks.COBBLESTONE));
 	}
 }

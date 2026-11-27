@@ -45,8 +45,10 @@ public final class MapArtConversionResult {
 		Map<Block, Integer> counts = new LinkedHashMap<>();
 		for (int i = 0; i < this.pixels.length; i++) {
 			PaletteShade shade = Objects.requireNonNull(this.pixels[i], "Null shade at index " + i);
-			this.previewArgb[i] = shade.argb();
-			counts.merge(shade.block(), 1, Integer::sum);
+			this.previewArgb[i] = shade.isMapTransparent() ? 0x00000000 : shade.argb();
+			if (!shade.isAir()) {
+				counts.merge(shade.block(), 1, Integer::sum);
+			}
 		}
 
 		Map<Block, Integer> sortedCounts = new LinkedHashMap<>();

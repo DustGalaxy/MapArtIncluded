@@ -21,6 +21,7 @@ public final class SlateButton extends AbstractWidget {
 	private final Consumer<SlateButton> onPress;
 	private ItemStack iconStack = ItemStack.EMPTY;
 	private Integer swatchArgb;
+	private boolean checkerboardIcon;
 	private boolean accent;
 	private boolean selected;
 	private boolean centeredText = true;
@@ -38,6 +39,11 @@ public final class SlateButton extends AbstractWidget {
 
 	public SlateButton withSwatch(Integer argb) {
 		this.swatchArgb = argb;
+		return this;
+	}
+
+	public SlateButton withCheckerboardIcon(boolean checkerboardIcon) {
+		this.checkerboardIcon = checkerboardIcon;
 		return this;
 	}
 
@@ -132,6 +138,12 @@ public final class SlateButton extends AbstractWidget {
 			int iconY = getY() + (getHeight() - 16) / 2;
 			graphics.item(this.iconStack, getX() + leftPad, iconY);
 			iconSize = 20;
+		} else if (this.checkerboardIcon) {
+			int boxSize = Math.min(12, getHeight() - 6);
+			int boxY = getY() + (getHeight() - boxSize) / 2;
+			SlateTheme.drawCheckerboard(graphics, getX() + leftPad, boxY, boxSize, boxSize, 3);
+			graphics.outline(getX() + leftPad, boxY, boxSize, boxSize, SlateTheme.BORDER_HOVER);
+			iconSize = boxSize + 5;
 		} else if (this.swatchArgb != null) {
 			int boxSize = Math.min(10, getHeight() - 8);
 			int boxY = getY() + (getHeight() - boxSize) / 2;

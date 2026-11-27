@@ -67,7 +67,8 @@ public final class ImageResizer {
 		double clampedPanY = Math.max(-1.0, Math.min(1.0, panY));
 
 		int[] dst = new int[targetWidth * targetHeight];
-		Arrays.fill(dst, backgroundArgb);
+		int bgAlpha = (backgroundArgb >>> 24) & 0xFF;
+		Arrays.fill(dst, bgAlpha < 128 ? 0x00000000 : backgroundArgb);
 
 		int srcW = source.width();
 		int srcH = source.height();
@@ -78,7 +79,7 @@ public final class ImageResizer {
 				double regionH = srcH / clampedZoom;
 				double regionX = panOffset(srcW, regionW, clampedPanX);
 				double regionY = panOffset(srcH, regionH, clampedPanY);
-				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight);
+				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight, backgroundArgb);
 			}
 			case FIT_CONTAIN -> {
 				double baseScale = Math.min((double) targetWidth / srcW, (double) targetHeight / srcH);
@@ -93,7 +94,7 @@ public final class ImageResizer {
 				double regionH = Math.min(srcH, srcH * (drawH / scaledH));
 				double regionX = panOffset(srcW, regionW, clampedPanX);
 				double regionY = panOffset(srcH, regionH, clampedPanY);
-				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, offsetX, offsetY, drawW, drawH);
+				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, offsetX, offsetY, drawW, drawH, backgroundArgb);
 			}
 			case FILL_CROP -> {
 				double targetAspect = (double) targetWidth / targetHeight;
@@ -104,7 +105,7 @@ public final class ImageResizer {
 				double regionH = baseH / clampedZoom;
 				double regionX = panOffset(srcW, regionW, clampedPanX);
 				double regionY = panOffset(srcH, regionH, clampedPanY);
-				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight);
+				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight, backgroundArgb);
 			}
 		}
 
@@ -177,6 +178,14 @@ public final class ImageResizer {
 	}
 
 	private static boolean colorsClose(int argbA, int argbB, int tolerance) {
+		int aA = (argbA >>> 24) & 0xFF;
+		int aB = (argbB >>> 24) & 0xFF;
+		if (aA < 128 && aB < 128) {
+			return true;
+		}
+		if (Math.abs(aA - aB) > tolerance) {
+			return false;
+		}
 		int dr = Math.abs(((argbA >>> 16) & 0xFF) - ((argbB >>> 16) & 0xFF));
 		int dg = Math.abs(((argbA >>> 8) & 0xFF) - ((argbB >>> 8) & 0xFF));
 		int db = Math.abs((argbA & 0xFF) - (argbB & 0xFF));
@@ -200,12 +209,14 @@ public final class ImageResizer {
 		int dstX0,
 		int dstY0,
 		int dstW,
-		int dstH
+		int dstH,
+		int backgroundArgb
 	) {
 		double scaleX = srcRegionW / dstW;
 		double scaleY = srcRegionH / dstH;
 		boolean downscaleX = scaleX > 1.0;
 		boolean downscaleY = scaleY > 1.0;
+		boolean transparentBg = ((backgroundArgb >>> 24) & 0xFF) < 128;
 
 		for (int dy = 0; dy < dstH; dy++) {
 			int outY = dstY0 + dy;
@@ -228,9 +239,27 @@ public final class ImageResizer {
 				int sampled = (downscaleX || downscaleY)
 					? sampleBox(src, sxStart, syStart, sxEnd, syEnd)
 					: sampleBilinear(src, sxCenter, syCenter);
-				dst[outY * dstStride + outX] = sampled;
+				dst[outY * dstStride + outX] = applyBackgroundAlpha(sampled, backgroundArgb, transparentBg);
 			}
 		}
+	}
+
+	private static int applyBackgroundAlpha(int sampledArgb, int backgroundArgb, boolean transparentBg) {
+		int a = (sampledArgb >>> 24) & 0xFF;
+		if (transparentBg) {
+			return a < 128 ? 0x00000000 : (0xFF000000 | (sampledArgb & 0x00FFFFFF));
+		}
+		if (a == 255) {
+			return sampledArgb;
+		}
+		if (a == 0) {
+			return backgroundArgb;
+		}
+		int invA = 255 - a;
+		int r = (((sampledArgb >>> 16) & 0xFF) * a + ((backgroundArgb >>> 16) & 0xFF) * invA) / 255;
+		int g = (((sampledArgb >>> 8) & 0xFF) * a + ((backgroundArgb >>> 8) & 0xFF) * invA) / 255;
+		int b = ((sampledArgb & 0xFF) * a + (backgroundArgb & 0xFF) * invA) / 255;
+		return 0xFF000000 | (r << 16) | (g << 8) | b;
 	}
 
 	private static int sampleBox(PixelImage src, double x0, double y0, double x1, double y1) {
@@ -242,6 +271,8 @@ public final class ImageResizer {
 		double sumR = 0.0;
 		double sumG = 0.0;
 		double sumB = 0.0;
+		double sumA = 0.0;
+		double sumAlphaWeight = 0.0;
 		double totalWeight = 0.0;
 
 		for (int sy = minY; sy <= maxY; sy++) {
@@ -256,9 +287,15 @@ public final class ImageResizer {
 				}
 				double w = wx * wy;
 				int argb = src.getPixel(sx, sy);
-				sumR += ((argb >>> 16) & 0xFF) * w;
-				sumG += ((argb >>> 8) & 0xFF) * w;
-				sumB += (argb & 0xFF) * w;
+				int a = (argb >>> 24) & 0xFF;
+				if (a > 0) {
+					double wa = w * a;
+					sumR += ((argb >>> 16) & 0xFF) * wa;
+					sumG += ((argb >>> 8) & 0xFF) * wa;
+					sumB += (argb & 0xFF) * wa;
+					sumAlphaWeight += wa;
+				}
+				sumA += a * w;
 				totalWeight += w;
 			}
 		}
@@ -266,10 +303,14 @@ public final class ImageResizer {
 		if (totalWeight <= 0.0) {
 			return src.getPixel(minX, minY);
 		}
-		int r = clampChannel((int) Math.round(sumR / totalWeight));
-		int g = clampChannel((int) Math.round(sumG / totalWeight));
-		int b = clampChannel((int) Math.round(sumB / totalWeight));
-		return 0xFF000000 | (r << 16) | (g << 8) | b;
+		int outA = clampChannel((int) Math.round(sumA / totalWeight));
+		if (sumAlphaWeight <= 1e-6 || outA == 0) {
+			return 0x00000000;
+		}
+		int r = clampChannel((int) Math.round(sumR / sumAlphaWeight));
+		int g = clampChannel((int) Math.round(sumG / sumAlphaWeight));
+		int b = clampChannel((int) Math.round(sumB / sumAlphaWeight));
+		return (outA << 24) | (r << 16) | (g << 8) | b;
 	}
 
 	private static int sampleBilinear(PixelImage src, double sx, double sy) {
@@ -287,16 +328,39 @@ public final class ImageResizer {
 		int c01 = src.getPixel(x0, y1);
 		int c11 = src.getPixel(x1, y1);
 
-		int r = bilerp((c00 >>> 16) & 0xFF, (c10 >>> 16) & 0xFF, (c01 >>> 16) & 0xFF, (c11 >>> 16) & 0xFF, fx, fy);
-		int g = bilerp((c00 >>> 8) & 0xFF, (c10 >>> 8) & 0xFF, (c01 >>> 8) & 0xFF, (c11 >>> 8) & 0xFF, fx, fy);
-		int b = bilerp(c00 & 0xFF, c10 & 0xFF, c01 & 0xFF, c11 & 0xFF, fx, fy);
-		return 0xFF000000 | (r << 16) | (g << 8) | b;
-	}
+		double w00 = (1.0 - fx) * (1.0 - fy);
+		double w10 = fx * (1.0 - fy);
+		double w01 = (1.0 - fx) * fy;
+		double w11 = fx * fy;
 
-	private static int bilerp(int c00, int c10, int c01, int c11, double fx, double fy) {
-		double top = c00 + (c10 - c00) * fx;
-		double bottom = c01 + (c11 - c01) * fx;
-		return clampChannel((int) Math.round(top + (bottom - top) * fy));
+		int a00 = (c00 >>> 24) & 0xFF;
+		int a10 = (c10 >>> 24) & 0xFF;
+		int a01 = (c01 >>> 24) & 0xFF;
+		int a11 = (c11 >>> 24) & 0xFF;
+
+		int outA = clampChannel((int) Math.round(a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11));
+		double aw00 = w00 * a00;
+		double aw10 = w10 * a10;
+		double aw01 = w01 * a01;
+		double aw11 = w11 * a11;
+		double sumAW = aw00 + aw10 + aw01 + aw11;
+		if (sumAW <= 1e-6 || outA == 0) {
+			return 0x00000000;
+		}
+
+		int r = clampChannel((int) Math.round(
+			(((c00 >>> 16) & 0xFF) * aw00 + ((c10 >>> 16) & 0xFF) * aw10
+				+ ((c01 >>> 16) & 0xFF) * aw01 + ((c11 >>> 16) & 0xFF) * aw11) / sumAW
+		));
+		int g = clampChannel((int) Math.round(
+			(((c00 >>> 8) & 0xFF) * aw00 + ((c10 >>> 8) & 0xFF) * aw10
+				+ ((c01 >>> 8) & 0xFF) * aw01 + ((c11 >>> 8) & 0xFF) * aw11) / sumAW
+		));
+		int b = clampChannel((int) Math.round(
+			((c00 & 0xFF) * aw00 + (c10 & 0xFF) * aw10
+				+ (c01 & 0xFF) * aw01 + (c11 & 0xFF) * aw11) / sumAW
+		));
+		return (outA << 24) | (r << 16) | (g << 8) | b;
 	}
 
 	private static int clampChannel(int value) {

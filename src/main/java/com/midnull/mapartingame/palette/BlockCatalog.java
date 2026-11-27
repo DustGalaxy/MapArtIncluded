@@ -45,10 +45,15 @@ public final class BlockCatalog {
 		boolean falling,
 		boolean liquid,
 		boolean requiresSupport,
-		boolean survivalSafe
+		boolean survivalSafe,
+		TargetGameVersion minVersion
 	) {
 		public String displayName() {
 			return this.block.getName().getString();
+		}
+
+		public boolean isAvailableIn(TargetGameVersion version) {
+			return version == null || version.includes(this.minVersion);
 		}
 	}
 
@@ -62,8 +67,15 @@ public final class BlockCatalog {
 	}
 
 	public static List<CatalogEntry> allEntries() {
+		return allEntries(TargetGameVersion.MC_26_3);
+	}
+
+	public static List<CatalogEntry> allEntries(TargetGameVersion version) {
 		ensureInitialized();
-		return cachedEntries;
+		if (version == null || version == TargetGameVersion.MC_26_3) {
+			return cachedEntries;
+		}
+		return cachedEntries.stream().filter(e -> e.isAvailableIn(version)).toList();
 	}
 
 	public static Optional<CatalogEntry> byBlock(Block block) {
@@ -74,20 +86,58 @@ public final class BlockCatalog {
 		return Optional.ofNullable(cachedByBlock.get(block));
 	}
 
+	public static boolean isAvailableIn(Block block, TargetGameVersion version) {
+		if (block == null) {
+			return false;
+		}
+		if (version == null || version == TargetGameVersion.MC_26_3) {
+			return true;
+		}
+		return version.includes(minVersionFor(block));
+	}
+
+	public static TargetGameVersion minVersionFor(Block block) {
+		if (block == null) {
+			return TargetGameVersion.MC_26_3;
+		}
+		Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+		return minVersionForPath(id.getPath());
+	}
+
 	public static List<CatalogEntry> blocksForColor(MapColor mapColor, boolean excludeFalling, boolean excludeLiquid) {
+		return blocksForColor(mapColor, excludeFalling, excludeLiquid, TargetGameVersion.MC_26_3);
+	}
+
+	public static List<CatalogEntry> blocksForColor(
+		MapColor mapColor,
+		boolean excludeFalling,
+		boolean excludeLiquid,
+		TargetGameVersion version
+	) {
 		Objects.requireNonNull(mapColor, "mapColor");
 		ensureInitialized();
 		return cachedEntries.stream()
 			.filter(entry -> entry.mapColor() == mapColor)
+			.filter(entry -> entry.isAvailableIn(version))
 			.filter(entry -> !excludeFalling || !entry.falling())
 			.filter(entry -> !excludeLiquid || !entry.liquid())
 			.toList();
 	}
 
 	public static List<CatalogEntry> search(String query, boolean excludeFalling, boolean excludeLiquid) {
+		return search(query, excludeFalling, excludeLiquid, TargetGameVersion.MC_26_3);
+	}
+
+	public static List<CatalogEntry> search(
+		String query,
+		boolean excludeFalling,
+		boolean excludeLiquid,
+		TargetGameVersion version
+	) {
 		ensureInitialized();
 		String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
 		return cachedEntries.stream()
+			.filter(entry -> entry.isAvailableIn(version))
 			.filter(entry -> !excludeFalling || !entry.falling())
 			.filter(entry -> !excludeLiquid || !entry.liquid())
 			.filter(entry -> matchesQuery(entry, normalized))
@@ -105,11 +155,22 @@ public final class BlockCatalog {
 		boolean excludeLiquid,
 		int limit
 	) {
+		return findSimilarBlocks(targetColor, metric, excludeFalling, excludeLiquid, TargetGameVersion.MC_26_3, limit);
+	}
+
+	public static List<SimilarBlockMatch> findSimilarBlocks(
+		MapColor targetColor,
+		ColorMetric metric,
+		boolean excludeFalling,
+		boolean excludeLiquid,
+		TargetGameVersion version,
+		int limit
+	) {
 		Objects.requireNonNull(targetColor, "targetColor");
 		Objects.requireNonNull(metric, "metric");
 		int argb = targetColor.calculateARGBColor(MapColor.Brightness.NORMAL);
 		LabColor targetLab = LabColor.fromArgb(argb);
-		return findSimilarBlocks(targetLab, targetColor, metric, excludeFalling, excludeLiquid, limit);
+		return findSimilarBlocks(targetLab, targetColor, metric, excludeFalling, excludeLiquid, version, limit);
 	}
 
 	public static List<SimilarBlockMatch> findSimilarBlocks(
@@ -118,6 +179,18 @@ public final class BlockCatalog {
 		ColorMetric metric,
 		boolean excludeFalling,
 		boolean excludeLiquid,
+		int limit
+	) {
+		return findSimilarBlocks(targetLab, preferredColor, metric, excludeFalling, excludeLiquid, TargetGameVersion.MC_26_3, limit);
+	}
+
+	public static List<SimilarBlockMatch> findSimilarBlocks(
+		LabColor targetLab,
+		MapColor preferredColor,
+		ColorMetric metric,
+		boolean excludeFalling,
+		boolean excludeLiquid,
+		TargetGameVersion version,
 		int limit
 	) {
 		Objects.requireNonNull(targetLab, "targetLab");
@@ -129,6 +202,9 @@ public final class BlockCatalog {
 
 		List<SimilarBlockMatch> matches = new ArrayList<>(cachedEntries.size());
 		for (CatalogEntry entry : cachedEntries) {
+			if (!entry.isAvailableIn(version)) {
+				continue;
+			}
 			if (excludeFalling && entry.falling()) {
 				continue;
 			}
@@ -249,7 +325,8 @@ public final class BlockCatalog {
 					falling,
 					liquid,
 					requiresSupport,
-					isSurvivalSafe(block)
+					isSurvivalSafe(block),
+					minVersionForPath(id.getPath())
 				);
 				entries.add(entry);
 				byBlock.put(block, entry);
@@ -261,5 +338,131 @@ public final class BlockCatalog {
 			cachedEntries = List.copyOf(entries);
 			cachedByBlock = Map.copyOf(byBlock);
 		}
+	}
+
+	private static TargetGameVersion minVersionForPath(String path) {
+		// 26.x & 1.21.5+ additions
+		if (path.contains("poplar")
+			|| path.contains("sulfur")
+			|| path.contains("cinnabar")
+			|| path.equals("golden_dandelion")
+			|| path.equals("straw_bed")
+			|| path.equals("shelf_mushroom")
+			|| path.equals("red_shrub")
+			|| path.equals("dried_ghast")
+			|| path.equals("wildflowers")
+			|| path.equals("leaf_litter")
+			|| path.equals("cactus_flower")
+			|| path.equals("firefly_bush")
+			|| path.equals("short_dry_grass")
+			|| path.equals("tall_dry_grass")
+			|| path.equals("bush")
+			|| path.endsWith("_shelf")
+			|| path.contains("copper_torch")
+			|| path.contains("copper_lantern")
+			|| path.contains("copper_bars")
+			|| path.contains("copper_chain")
+			|| path.contains("copper_chest")
+			|| path.contains("copper_golem_statue")
+			|| path.endsWith("lightning_rod") && !path.equals("lightning_rod")) {
+			return TargetGameVersion.MC_26_3;
+		}
+		// 1.21.4 (The Garden Awakens)
+		if (path.contains("pale_oak")
+			|| path.contains("pale_moss")
+			|| path.equals("pale_hanging_moss")
+			|| path.contains("resin")
+			|| path.equals("creaking_heart")
+			|| path.contains("eyeblossom")) {
+			return TargetGameVersion.MC_1_21_4;
+		}
+		// 1.21.1 (Tricky Trials)
+		if (path.equals("polished_tuff")
+			|| path.startsWith("polished_tuff_")
+			|| path.startsWith("chiseled_tuff")
+			|| path.startsWith("tuff_brick")
+			|| path.equals("tuff_slab")
+			|| path.equals("tuff_stairs")
+			|| path.equals("tuff_wall")
+			|| path.contains("chiseled_copper")
+			|| path.contains("copper_grate")
+			|| path.contains("copper_bulb")
+			|| path.contains("copper_door")
+			|| path.contains("copper_trapdoor")
+			|| path.equals("crafter")
+			|| path.equals("trial_spawner")
+			|| path.equals("vault")
+			|| path.equals("heavy_core")) {
+			return TargetGameVersion.MC_1_21_1;
+		}
+		// 1.20.1 (Trails & Tales)
+		if (path.contains("cherry")
+			|| path.startsWith("bamboo_planks")
+			|| path.startsWith("bamboo_mosaic")
+			|| path.equals("bamboo_block")
+			|| path.equals("stripped_bamboo_block")
+			|| path.startsWith("bamboo_door")
+			|| path.startsWith("bamboo_trapdoor")
+			|| path.startsWith("bamboo_fence")
+			|| path.startsWith("bamboo_slab")
+			|| path.startsWith("bamboo_stairs")
+			|| path.startsWith("bamboo_button")
+			|| path.startsWith("bamboo_pressure_plate")
+			|| path.startsWith("bamboo_sign")
+			|| path.startsWith("bamboo_wall_sign")
+			|| path.contains("hanging_sign")
+			|| path.equals("chiseled_bookshelf")
+			|| path.equals("decorated_pot")
+			|| path.equals("suspicious_sand")
+			|| path.equals("suspicious_gravel")
+			|| path.equals("sniffer_egg")
+			|| path.equals("calibrated_sculk_sensor")
+			|| path.equals("pink_petals")
+			|| path.startsWith("pitcher_")
+			|| path.startsWith("torchflower")
+			|| path.contains("piglin_head")) {
+			return TargetGameVersion.MC_1_20_1;
+		}
+		// 1.19.4 (The Wild Update)
+		if (path.contains("mangrove")
+			|| path.equals("mud")
+			|| path.equals("packed_mud")
+			|| path.startsWith("mud_brick")
+			|| path.endsWith("_froglight")
+			|| path.equals("frogspawn")
+			|| path.equals("sculk")
+			|| path.equals("sculk_catalyst")
+			|| path.equals("sculk_shrieker")
+			|| path.equals("sculk_vein")
+			|| path.equals("reinforced_deepslate")) {
+			return TargetGameVersion.MC_1_19_4;
+		}
+		// 1.17 / 1.18 (Caves & Cliffs)
+		if (path.contains("deepslate")
+			|| path.contains("copper")
+			|| path.equals("raw_iron_block")
+			|| path.equals("raw_gold_block")
+			|| path.contains("amethyst")
+			|| path.equals("calcite")
+			|| path.equals("tuff")
+			|| path.equals("smooth_basalt")
+			|| path.contains("dripstone")
+			|| path.equals("moss_block")
+			|| path.equals("moss_carpet")
+			|| path.contains("azalea")
+			|| path.equals("glow_lichen")
+			|| path.equals("tinted_glass")
+			|| path.equals("powder_snow")
+			|| path.equals("rooted_dirt")
+			|| path.equals("hanging_roots")
+			|| path.contains("dripleaf")
+			|| path.equals("spore_blossom")
+			|| path.contains("cave_vines")
+			|| path.contains("candle")
+			|| path.equals("lightning_rod")
+			|| path.equals("sculk_sensor")) {
+			return TargetGameVersion.MC_1_18_2;
+		}
+		return TargetGameVersion.MC_1_16_5;
 	}
 }

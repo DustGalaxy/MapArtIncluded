@@ -119,4 +119,27 @@ class ImageResizerTest {
 		assertEquals(32, trimmedGradient.width());
 		assertEquals(32, trimmedGradient.height());
 	}
+
+	@Test
+	void loadPngPreservingAlphaKeepsTransparentPixelsAndVoidBackgroundFitsCleanly() throws IOException {
+		BufferedImage image = new BufferedImage(4, 2, BufferedImage.TYPE_INT_ARGB);
+		for (int x = 0; x < 4; x++) {
+			image.setRGB(x, 0, 0x00000000);
+			image.setRGB(x, 1, x >= 1 && x <= 2 ? 0xFFFF0000 : 0x00000000);
+		}
+
+		Path pngPath = this.tempDir.resolve("alpha.png");
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		ImageIO.write(image, "png", bytes);
+		Files.write(pngPath, bytes.toByteArray());
+
+		PixelImage loaded = PixelImage.loadPreservingAlpha(pngPath);
+		assertEquals(0, (loaded.getPixel(0, 0) >>> 24) & 0xFF);
+		assertEquals(0xFFFF0000, loaded.getPixel(1, 1));
+
+		PixelImage fittedVoid = ImageResizer.resize(loaded, 128, 128, ScaleMode.FIT_CONTAIN, BackgroundFill.VOID.argb());
+		assertEquals(0x00000000, fittedVoid.getPixel(0, 0));
+		assertEquals(0x00000000, fittedVoid.getPixel(10, 64));
+		assertEquals(0xFFFF0000, fittedVoid.getPixel(64, 80));
+	}
 }

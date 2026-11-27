@@ -116,5 +116,9 @@ class LitematicExporterTest {
 		);
 		assertEquals("minecraft:oak_leaves", leavesTag.getStringOr("Name", ""));
 		assertEquals("true", leavesTag.getCompoundOrEmpty("Properties").getStringOr("persistent", ""));
+
+		assertEquals("Иллюстрация_1", LitematicExporter.sanitizeFileName("  Иллюстрация:1  "));
+		assertEquals("Иллюстрация_1_", LitematicExporter.sanitizeFileName("Иллюстрация:1?"));
+		assertEquals("Мой Арт", LitematicExporter.sanitizeFileName("Мой Арт..."));
 	}
 }

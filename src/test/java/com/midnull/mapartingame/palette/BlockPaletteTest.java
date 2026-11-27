@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 import org.junit.jupiter.api.BeforeAll;
@@ -102,5 +103,25 @@ class BlockPaletteTest {
 			IllegalArgumentException.class,
 			() -> everything.withSelectedBlock(MapColor.SNOW, Blocks.STONE)
 		);
+	}
+
+	@Test
+	void paletteMigratesCleanlyAcrossTargetGameVersions() {
+		BlockPalette carpets1201 = BlockPalettePresets.get(BlockPalettePreset.CARPETS, TargetGameVersion.MC_1_20_1);
+		assertTrue(carpets1201.getEntry(MapColor.COLOR_GREEN).orElseThrow().availableBlocks().contains(Blocks.MOSS_CARPET));
+		assertFalse(carpets1201.getEntry(MapColor.COLOR_LIGHT_GRAY).map(e -> e.availableBlocks().contains(Blocks.PALE_MOSS_CARPET)).orElse(false));
+
+		MapColor poplarColor = Blocks.POPLAR_PLANKS.defaultMapColor();
+		BlockPalette custom263 = BlockPalettePresets.get(BlockPalettePreset.EVERYTHING)
+			.withSelectedBlock(poplarColor, Blocks.POPLAR_PLANKS);
+		BlockPalette migrated1201 = custom263.forVersion(TargetGameVersion.MC_1_20_1);
+		Block migratedBlock = migrated1201.getBlock(poplarColor).orElseThrow();
+		assertNotEquals(Blocks.POPLAR_PLANKS, migratedBlock);
+		assertTrue(BlockCatalog.isAvailableIn(migratedBlock, TargetGameVersion.MC_1_20_1));
+
+		BlockPalette everything1165 = BlockPalettePresets.get(BlockPalettePreset.EVERYTHING, TargetGameVersion.MC_1_16_5);
+		assertFalse(everything1165.supportsColor(MapColor.DEEPSLATE));
+		assertFalse(everything1165.supportsColor(MapColor.GLOW_LICHEN));
+		assertTrue(everything1165.supportsColor(MapColor.NETHER));
 	}
 }

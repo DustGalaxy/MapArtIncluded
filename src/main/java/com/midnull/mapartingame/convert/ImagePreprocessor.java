@@ -34,6 +34,10 @@ public final class ImagePreprocessor {
 		int[] pixels = source.copyPixels();
 		for (int i = 0; i < pixels.length; i++) {
 			int argb = pixels[i];
+			if (((argb >>> 24) & 0xFF) < 128) {
+				pixels[i] = 0x00000000;
+				continue;
+			}
 			double r = ((argb >>> 16) & 0xFF);
 			double g = ((argb >>> 8) & 0xFF);
 			double bl = (argb & 0xFF);
@@ -87,6 +91,11 @@ public final class ImagePreprocessor {
 
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
+				int cArgb = input[y * width + x];
+				if (((cArgb >>> 24) & 0xFF) < 128) {
+					output[y * width + x] = 0x00000000;
+					continue;
+				}
 				int count = 0;
 				for (int dy = -1; dy <= 1; dy++) {
 					int ny = y + dy;
@@ -102,18 +111,23 @@ public final class ImagePreprocessor {
 							continue;
 						}
 						int nArgb = input[ny * width + nx];
+						if (((nArgb >>> 24) & 0xFF) < 128) {
+							continue;
+						}
 						nR[count] = (nArgb >>> 16) & 0xFF;
 						nG[count] = (nArgb >>> 8) & 0xFF;
 						nB[count] = nArgb & 0xFF;
 						count++;
 					}
 				}
+				if (count == 0) {
+					continue;
+				}
 
 				int medR = medianOfPrefix(nR, count, sortBuf);
 				int medG = medianOfPrefix(nG, count, sortBuf);
 				int medB = medianOfPrefix(nB, count, sortBuf);
 
-				int cArgb = input[y * width + x];
 				int cR = (cArgb >>> 16) & 0xFF;
 				int cG = (cArgb >>> 8) & 0xFF;
 				int cB = cArgb & 0xFF;
@@ -147,6 +161,10 @@ public final class ImagePreprocessor {
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				int cArgb = input[y * width + x];
+				if (((cArgb >>> 24) & 0xFF) < 128) {
+					output[y * width + x] = 0x00000000;
+					continue;
+				}
 				int cR = (cArgb >>> 16) & 0xFF;
 				int cG = (cArgb >>> 8) & 0xFF;
 				int cB = cArgb & 0xFF;
@@ -170,6 +188,9 @@ public final class ImagePreprocessor {
 							continue;
 						}
 						int nArgb = input[ny * width + nx];
+						if (((nArgb >>> 24) & 0xFF) < 128) {
+							continue;
+						}
 						int nR = (nArgb >>> 16) & 0xFF;
 						int nG = (nArgb >>> 8) & 0xFF;
 						int nB = nArgb & 0xFF;

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 
 /**
@@ -21,11 +22,22 @@ public record PaletteShade(
 	int b,
 	LabColor lab
 ) {
+	public static final PaletteShade EMPTY = of(MapColor.NONE, MapColor.Brightness.NORMAL, Blocks.AIR);
+	public static final PaletteShade GLASS = of(MapColor.NONE, MapColor.Brightness.NORMAL, Blocks.GLASS);
+
 	private static final MapColor.Brightness[] STAIRCASE_SHADES = {
 		MapColor.Brightness.LOW,
 		MapColor.Brightness.NORMAL,
 		MapColor.Brightness.HIGH
 	};
+
+	public boolean isAir() {
+		return this.block == Blocks.AIR;
+	}
+
+	public boolean isMapTransparent() {
+		return this.mapColor == MapColor.NONE || isAir();
+	}
 
 	public static PaletteShade of(MapColor mapColor, MapColor.Brightness brightness, Block block) {
 		Objects.requireNonNull(mapColor, "mapColor");
