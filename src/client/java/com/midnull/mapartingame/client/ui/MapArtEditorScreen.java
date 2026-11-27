@@ -1,5 +1,6 @@
 package com.midnull.mapartingame.client.ui;
 
+import com.midnull.mapartingame.palette.MapColorPalette;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -86,10 +87,7 @@ public class MapArtEditorScreen extends Screen {
 			int cx = x + col * cellSize;
 			int cy = y + row * cellSize;
 
-			MapColor mapColor = i > 0 ? MapColor.byId(i) : MapColor.NONE;
-			int argb = (mapColor != null && mapColor != MapColor.NONE)
-				? mapColor.calculateARGBColor(brightness)
-				: 0xFF1F232E;
+			int argb = MapColorPalette.getARGB(i, brightness, 0xFF1F232E);
 
 			graphics.fill(cx, cy, cx + cellSize, cy + cellSize, argb);
 		}
