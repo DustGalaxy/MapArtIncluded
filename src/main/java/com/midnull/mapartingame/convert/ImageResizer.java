@@ -8,16 +8,32 @@ import java.util.Objects;
  */
 public final class ImageResizer {
 	public static final int MAP_SIZE = 128;
-	public static final int DEFAULT_BACKGROUND_ARGB = 0xFFFFFFFF;
+	public static final int DEFAULT_BACKGROUND_ARGB = BackgroundFill.WHITE.argb();
+	public static final double MIN_ZOOM = 1.0;
+	public static final double MAX_ZOOM = 8.0;
+	public static final int DEFAULT_AUTO_TRIM_TOLERANCE = 12;
 
 	private ImageResizer() {
 	}
 
 	public static PixelImage resizeToMapGrid(PixelImage source, int mapsWide, int mapsHigh, ScaleMode scaleMode) {
+		return resizeToMapGrid(source, mapsWide, mapsHigh, scaleMode, DEFAULT_BACKGROUND_ARGB, 1.0, 0.0, 0.0);
+	}
+
+	public static PixelImage resizeToMapGrid(
+		PixelImage source,
+		int mapsWide,
+		int mapsHigh,
+		ScaleMode scaleMode,
+		int backgroundArgb,
+		double zoom,
+		double panX,
+		double panY
+	) {
 		if (mapsWide <= 0 || mapsHigh <= 0) {
 			throw new IllegalArgumentException("Map grid dimensions must be positive: " + mapsWide + "x" + mapsHigh);
 		}
-		return resize(source, mapsWide * MAP_SIZE, mapsHigh * MAP_SIZE, scaleMode, DEFAULT_BACKGROUND_ARGB);
+		return resize(source, mapsWide * MAP_SIZE, mapsHigh * MAP_SIZE, scaleMode, backgroundArgb, zoom, panX, panY);
 	}
 
 	public static PixelImage resize(
@@ -27,11 +43,28 @@ public final class ImageResizer {
 		ScaleMode scaleMode,
 		int backgroundArgb
 	) {
+		return resize(source, targetWidth, targetHeight, scaleMode, backgroundArgb, 1.0, 0.0, 0.0);
+	}
+
+	public static PixelImage resize(
+		PixelImage source,
+		int targetWidth,
+		int targetHeight,
+		ScaleMode scaleMode,
+		int backgroundArgb,
+		double zoom,
+		double panX,
+		double panY
+	) {
 		Objects.requireNonNull(source, "source");
 		Objects.requireNonNull(scaleMode, "scaleMode");
 		if (targetWidth <= 0 || targetHeight <= 0) {
 			throw new IllegalArgumentException("Target dimensions must be positive");
 		}
+
+		double clampedZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
+		double clampedPanX = Math.max(-1.0, Math.min(1.0, panX));
+		double clampedPanY = Math.max(-1.0, Math.min(1.0, panY));
 
 		int[] dst = new int[targetWidth * targetHeight];
 		Arrays.fill(dst, backgroundArgb);
@@ -40,34 +73,119 @@ public final class ImageResizer {
 		int srcH = source.height();
 
 		switch (scaleMode) {
-			case STRETCH -> resampleRegion(source, 0.0, 0.0, srcW, srcH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight);
+			case STRETCH -> {
+				double regionW = srcW / clampedZoom;
+				double regionH = srcH / clampedZoom;
+				double regionX = panOffset(srcW, regionW, clampedPanX);
+				double regionY = panOffset(srcH, regionH, clampedPanY);
+				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight);
+			}
 			case FIT_CONTAIN -> {
-				double scale = Math.min((double) targetWidth / srcW, (double) targetHeight / srcH);
-				int drawW = Math.max(1, (int) Math.round(srcW * scale));
-				int drawH = Math.max(1, (int) Math.round(srcH * scale));
+				double baseScale = Math.min((double) targetWidth / srcW, (double) targetHeight / srcH);
+				double zoomedScale = baseScale * clampedZoom;
+				double scaledW = srcW * zoomedScale;
+				double scaledH = srcH * zoomedScale;
+				int drawW = Math.min(targetWidth, Math.max(1, (int) Math.round(scaledW)));
+				int drawH = Math.min(targetHeight, Math.max(1, (int) Math.round(scaledH)));
 				int offsetX = (targetWidth - drawW) / 2;
 				int offsetY = (targetHeight - drawH) / 2;
-				resampleRegion(source, 0.0, 0.0, srcW, srcH, dst, targetWidth, targetHeight, offsetX, offsetY, drawW, drawH);
+				double regionW = Math.min(srcW, srcW * (drawW / scaledW));
+				double regionH = Math.min(srcH, srcH * (drawH / scaledH));
+				double regionX = panOffset(srcW, regionW, clampedPanX);
+				double regionY = panOffset(srcH, regionH, clampedPanY);
+				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, offsetX, offsetY, drawW, drawH);
 			}
 			case FILL_CROP -> {
 				double targetAspect = (double) targetWidth / targetHeight;
 				double srcAspect = (double) srcW / srcH;
-				double cropX = 0.0;
-				double cropY = 0.0;
-				double cropW = srcW;
-				double cropH = srcH;
-				if (srcAspect > targetAspect) {
-					cropW = srcH * targetAspect;
-					cropX = (srcW - cropW) / 2.0;
-				} else if (srcAspect < targetAspect) {
-					cropH = srcW / targetAspect;
-					cropY = (srcH - cropH) / 2.0;
-				}
-				resampleRegion(source, cropX, cropY, cropW, cropH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight);
+				double baseW = srcAspect > targetAspect ? srcH * targetAspect : srcW;
+				double baseH = srcAspect < targetAspect ? srcW / targetAspect : srcH;
+				double regionW = baseW / clampedZoom;
+				double regionH = baseH / clampedZoom;
+				double regionX = panOffset(srcW, regionW, clampedPanX);
+				double regionY = panOffset(srcH, regionH, clampedPanY);
+				resampleRegion(source, regionX, regionY, regionW, regionH, dst, targetWidth, targetHeight, 0, 0, targetWidth, targetHeight);
 			}
 		}
 
 		return new PixelImage(targetWidth, targetHeight, dst);
+	}
+
+	/**
+	 * Automatically trims uniform outer margins (e.g. white/black/solid letterbox borders) around the subject.
+	 */
+	public static PixelImage autoTrim(PixelImage source) {
+		return autoTrim(source, DEFAULT_AUTO_TRIM_TOLERANCE);
+	}
+
+	public static PixelImage autoTrim(PixelImage source, int tolerance) {
+		Objects.requireNonNull(source, "source");
+		int tol = Math.max(0, tolerance);
+		int w = source.width();
+		int h = source.height();
+		if (w <= 1 || h <= 1) {
+			return source;
+		}
+
+		int topAnchor = source.getPixel(0, 0);
+		int bottomAnchor = source.getPixel(0, h - 1);
+		int minY = 0;
+		int maxY = h - 1;
+		while (minY <= maxY && isRowMatching(source, minY, 0, w - 1, topAnchor, tol)) {
+			minY++;
+		}
+		if (minY > maxY) {
+			return source;
+		}
+		while (maxY >= minY && isRowMatching(source, maxY, 0, w - 1, bottomAnchor, tol)) {
+			maxY--;
+		}
+
+		int leftAnchor = source.getPixel(0, 0);
+		int rightAnchor = source.getPixel(w - 1, h - 1);
+		int minX = 0;
+		int maxX = w - 1;
+		while (minX <= maxX && isColumnMatching(source, minX, minY, maxY, leftAnchor, tol)) {
+			minX++;
+		}
+		if (minX > maxX) {
+			return source;
+		}
+		while (maxX >= minX && isColumnMatching(source, maxX, minY, maxY, rightAnchor, tol)) {
+			maxX--;
+		}
+
+		return source.crop(minX, minY, maxX - minX + 1, maxY - minY + 1);
+	}
+
+	private static boolean isRowMatching(PixelImage image, int y, int minX, int maxX, int anchor, int tolerance) {
+		for (int x = minX; x <= maxX; x++) {
+			if (!colorsClose(anchor, image.getPixel(x, y), tolerance)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean isColumnMatching(PixelImage image, int x, int minY, int maxY, int anchor, int tolerance) {
+		for (int y = minY; y <= maxY; y++) {
+			if (!colorsClose(anchor, image.getPixel(x, y), tolerance)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean colorsClose(int argbA, int argbB, int tolerance) {
+		int dr = Math.abs(((argbA >>> 16) & 0xFF) - ((argbB >>> 16) & 0xFF));
+		int dg = Math.abs(((argbA >>> 8) & 0xFF) - ((argbB >>> 8) & 0xFF));
+		int db = Math.abs((argbA & 0xFF) - (argbB & 0xFF));
+		return dr <= tolerance && dg <= tolerance && db <= tolerance;
+	}
+
+	private static double panOffset(double totalSize, double regionSize, double pan) {
+		double slack = Math.max(0.0, totalSize - regionSize);
+		return slack * 0.5 * (1.0 + pan);
 	}
 
 	private static void resampleRegion(

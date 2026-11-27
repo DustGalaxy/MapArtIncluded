@@ -8,12 +8,49 @@ import java.util.Objects;
  * Converts a PixelImage into quantized MapColor/Block pixels using CIELAB matching and dithering.
  */
 public final class MapArtConverter {
+	private record ErrorTap(int dx, int dy, float weight) {
+	}
+
 	private static final int[][] BAYER_4X4 = {
 		{ 0,  8,  2, 10},
 		{12,  4, 14,  6},
 		{ 3, 11,  1,  9},
 		{15,  7, 13,  5}
 	};
+
+	private static final int[][] BAYER_8X8 = {
+		{ 0, 32,  8, 40,  2, 34, 10, 42},
+		{48, 16, 56, 24, 50, 18, 58, 26},
+		{12, 44,  4, 36, 14, 46,  6, 38},
+		{60, 28, 52, 20, 62, 30, 54, 22},
+		{ 3, 35, 11, 43,  1, 33,  9, 41},
+		{51, 19, 59, 27, 49, 17, 57, 25},
+		{15, 47,  7, 39, 13, 45,  5, 37},
+		{63, 31, 55, 23, 61, 29, 53, 21}
+	};
+
+	private static final ErrorTap[] FLOYD_STEINBERG_KERNEL = {
+		new ErrorTap( 1, 0, 7.0f / 16.0f),
+		new ErrorTap(-1, 1, 3.0f / 16.0f),
+		new ErrorTap( 0, 1, 5.0f / 16.0f),
+		new ErrorTap( 1, 1, 1.0f / 16.0f)
+	};
+
+	private static final ErrorTap[] ATKINSON_KERNEL = {
+		new ErrorTap( 1, 0, 1.0f / 8.0f),
+		new ErrorTap( 2, 0, 1.0f / 8.0f),
+		new ErrorTap(-1, 1, 1.0f / 8.0f),
+		new ErrorTap( 0, 1, 1.0f / 8.0f),
+		new ErrorTap( 1, 1, 1.0f / 8.0f),
+		new ErrorTap( 0, 2, 1.0f / 8.0f)
+	};
+
+	private static final ErrorTap[] SIERRA_LITE_KERNEL = {
+		new ErrorTap( 1, 0, 2.0f / 4.0f),
+		new ErrorTap(-1, 1, 1.0f / 4.0f),
+		new ErrorTap( 0, 1, 1.0f / 4.0f)
+	};
+
 	private static final double BAYER_SPREAD = 42.0;
 
 	private MapArtConverter() {
@@ -28,26 +65,73 @@ public final class MapArtConverter {
 		boolean staircaseMode,
 		DitheringAlgorithm dithering
 	) {
-		Objects.requireNonNull(source, "source");
-		Objects.requireNonNull(scaleMode, "scaleMode");
-		Objects.requireNonNull(palette, "palette");
-		Objects.requireNonNull(dithering, "dithering");
+		ConversionOptions options = ConversionOptions.builder(palette)
+			.mapGrid(mapsWide, mapsHigh)
+			.scaleMode(scaleMode)
+			.staircaseMode(staircaseMode)
+			.dithering(dithering)
+			.build();
+		return convert(source, options);
+	}
 
-		List<PaletteShade> shades = PaletteShade.fromPalette(palette, staircaseMode);
+	/**
+	 * Runs framing (Auto-Trim, resize/zoom/pan), color adjustments, and optional JPEG denoise before quantization.
+	 */
+	public static PixelImage prepareInputImage(PixelImage source, ConversionOptions options) {
+		Objects.requireNonNull(source, "source");
+		Objects.requireNonNull(options, "options");
+
+		PixelImage working = options.autoTrim() ? ImageResizer.autoTrim(source) : source;
+		PixelImage resized = ImageResizer.resizeToMapGrid(
+			working,
+			options.mapsWide(),
+			options.mapsHigh(),
+			options.scaleMode(),
+			options.backgroundArgb(),
+			options.zoom(),
+			options.panX(),
+			options.panY()
+		);
+		PixelImage adjusted = ImagePreprocessor.adjustColors(
+			resized,
+			options.brightness(),
+			options.contrast(),
+			options.saturation()
+		);
+		return options.denoiseJpeg() ? ImagePreprocessor.denoiseJpegArtifacts(adjusted) : adjusted;
+	}
+
+	public static MapArtConversionResult convert(PixelImage source, ConversionOptions options) {
+		Objects.requireNonNull(source, "source");
+		Objects.requireNonNull(options, "options");
+
+		List<PaletteShade> shades = PaletteShade.fromPalette(options.palette(), options.staircaseMode());
 		if (shades.isEmpty()) {
 			throw new IllegalArgumentException("BlockPalette has no available shades");
 		}
 
-		PixelImage resized = ImageResizer.resizeToMapGrid(source, mapsWide, mapsHigh, scaleMode);
-		PaletteShade[] output = switch (dithering) {
-			case NONE -> convertNearest(resized, shades);
-			case ORDERED_BAYER_4X4 -> convertBayer4x4(resized, shades);
-			case FLOYD_STEINBERG -> convertFloydSteinberg(resized, shades);
-		};
-		return new MapArtConversionResult(mapsWide, mapsHigh, staircaseMode, output);
+		PixelImage prepared = prepareInputImage(source, options);
+		double strength = options.ditheringStrength();
+		ColorMetric metric = options.colorMetric();
+
+		PaletteShade[] output;
+		if (options.dithering() == DitheringAlgorithm.NONE || strength <= 1e-6) {
+			output = convertNearest(prepared, shades, metric);
+		} else {
+			output = switch (options.dithering()) {
+				case NONE -> convertNearest(prepared, shades, metric);
+				case ORDERED_BAYER_4X4 -> convertBayer(prepared, shades, BAYER_4X4, 4, 16.0, strength, metric);
+				case ORDERED_BAYER_8X8 -> convertBayer(prepared, shades, BAYER_8X8, 8, 64.0, strength, metric);
+				case FLOYD_STEINBERG -> convertErrorDiffusion(prepared, shades, FLOYD_STEINBERG_KERNEL, strength, metric);
+				case ATKINSON -> convertErrorDiffusion(prepared, shades, ATKINSON_KERNEL, strength, metric);
+				case SIERRA_LITE -> convertErrorDiffusion(prepared, shades, SIERRA_LITE_KERNEL, strength, metric);
+			};
+		}
+
+		return new MapArtConversionResult(options.mapsWide(), options.mapsHigh(), options.staircaseMode(), output);
 	}
 
-	private static PaletteShade[] convertNearest(PixelImage image, List<PaletteShade> shades) {
+	private static PaletteShade[] convertNearest(PixelImage image, List<PaletteShade> shades, ColorMetric metric) {
 		int width = image.width();
 		int height = image.height();
 		PaletteShade[] result = new PaletteShade[width * height];
@@ -59,34 +143,51 @@ public final class MapArtConverter {
 					(argb >>> 16) & 0xFF,
 					(argb >>> 8) & 0xFF,
 					argb & 0xFF,
-					shades
+					shades,
+					metric
 				);
 			}
 		}
 		return result;
 	}
 
-	private static PaletteShade[] convertBayer4x4(PixelImage image, List<PaletteShade> shades) {
+	private static PaletteShade[] convertBayer(
+		PixelImage image,
+		List<PaletteShade> shades,
+		int[][] matrix,
+		int matrixSize,
+		double divisor,
+		double strength,
+		ColorMetric metric
+	) {
 		int width = image.width();
 		int height = image.height();
 		PaletteShade[] result = new PaletteShade[width * height];
+		int mask = matrixSize - 1;
+		double spread = BAYER_SPREAD * strength;
 
 		for (int y = 0; y < height; y++) {
 			for (int x = 0; x < width; x++) {
 				int argb = image.getPixel(x, y);
-				double threshold = (BAYER_4X4[y & 3][x & 3] + 0.5) / 16.0 - 0.5;
-				int delta = (int) Math.round(threshold * BAYER_SPREAD);
+				double threshold = (matrix[y & mask][x & mask] + 0.5) / divisor - 0.5;
+				int delta = (int) Math.round(threshold * spread);
 
 				int r = clampChannel(((argb >>> 16) & 0xFF) + delta);
 				int g = clampChannel(((argb >>> 8) & 0xFF) + delta);
 				int b = clampChannel((argb & 0xFF) + delta);
-				result[y * width + x] = findNearestLab(r, g, b, shades);
+				result[y * width + x] = findNearestLab(r, g, b, shades, metric);
 			}
 		}
 		return result;
 	}
 
-	private static PaletteShade[] convertFloydSteinberg(PixelImage image, List<PaletteShade> shades) {
+	private static PaletteShade[] convertErrorDiffusion(
+		PixelImage image,
+		List<PaletteShade> shades,
+		ErrorTap[] kernel,
+		double strength,
+		ColorMetric metric
+	) {
 		int width = image.width();
 		int height = image.height();
 		float[] bufR = new float[width * height];
@@ -103,6 +204,7 @@ public final class MapArtConverter {
 			}
 		}
 
+		float strengthFactor = (float) strength;
 		PaletteShade[] result = new PaletteShade[width * height];
 		for (int y = 0; y < height; y++) {
 			boolean leftToRight = (y & 1) == 0;
@@ -116,17 +218,28 @@ public final class MapArtConverter {
 				int g = clampChannel(Math.round(bufG[idx]));
 				int b = clampChannel(Math.round(bufB[idx]));
 
-				PaletteShade chosen = findNearestLab(r, g, b, shades);
+				PaletteShade chosen = findNearestLab(r, g, b, shades, metric);
 				result[idx] = chosen;
 
-				float errR = r - chosen.r();
-				float errG = g - chosen.g();
-				float errB = b - chosen.b();
+				float errR = (r - chosen.r()) * strengthFactor;
+				float errG = (g - chosen.g()) * strengthFactor;
+				float errB = (b - chosen.b()) * strengthFactor;
 
-				distributeError(bufR, bufG, bufB, width, height, x + xStep, y, errR, errG, errB, 7.0f / 16.0f);
-				distributeError(bufR, bufG, bufB, width, height, x - xStep, y + 1, errR, errG, errB, 3.0f / 16.0f);
-				distributeError(bufR, bufG, bufB, width, height, x, y + 1, errR, errG, errB, 5.0f / 16.0f);
-				distributeError(bufR, bufG, bufB, width, height, x + xStep, y + 1, errR, errG, errB, 1.0f / 16.0f);
+				for (ErrorTap tap : kernel) {
+					distributeError(
+						bufR,
+						bufG,
+						bufB,
+						width,
+						height,
+						x + tap.dx() * xStep,
+						y + tap.dy(),
+						errR,
+						errG,
+						errB,
+						tap.weight()
+					);
+				}
 			}
 		}
 		return result;
@@ -155,12 +268,16 @@ public final class MapArtConverter {
 	}
 
 	static PaletteShade findNearestLab(int r, int g, int b, List<PaletteShade> shades) {
+		return findNearestLab(r, g, b, shades, ColorMetric.CIE76);
+	}
+
+	static PaletteShade findNearestLab(int r, int g, int b, List<PaletteShade> shades, ColorMetric metric) {
 		LabColor target = LabColor.fromRgb(r, g, b);
 		PaletteShade best = shades.getFirst();
 		double bestDistance = Double.POSITIVE_INFINITY;
 
 		for (PaletteShade shade : shades) {
-			double distance = target.distanceSquared(shade.lab());
+			double distance = target.distanceSquared(shade.lab(), metric);
 			if (distance < bestDistance) {
 				bestDistance = distance;
 				best = shade;

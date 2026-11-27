@@ -59,4 +59,64 @@ class ImageResizerTest {
 		assertEquals(0xFFFFFFFF, loaded.getPixel(0, 0));
 		assertEquals(0xFF123456, loaded.getPixel(1, 0));
 	}
+
+	@Test
+	void zoomAndPanFocusExpectedQuadrant() {
+		int red = 0xFFFF0000;
+		int green = 0xFF00FF00;
+		int blue = 0xFF0000FF;
+		int yellow = 0xFFFFFF00;
+		PixelImage quadrants = new PixelImage(4, 4, new int[] {
+			red, red, green, green,
+			red, red, green, green,
+			blue, blue, yellow, yellow,
+			blue, blue, yellow, yellow
+		});
+
+		PixelImage topLeft = ImageResizer.resize(quadrants, 4, 4, ScaleMode.STRETCH, BackgroundFill.WHITE.argb(), 2.0, -1.0, -1.0);
+		PixelImage topRight = ImageResizer.resize(quadrants, 4, 4, ScaleMode.STRETCH, BackgroundFill.WHITE.argb(), 2.0, 1.0, -1.0);
+		PixelImage bottomLeft = ImageResizer.resize(quadrants, 4, 4, ScaleMode.STRETCH, BackgroundFill.WHITE.argb(), 2.0, -1.0, 1.0);
+		PixelImage bottomRight = ImageResizer.resize(quadrants, 4, 4, ScaleMode.STRETCH, BackgroundFill.WHITE.argb(), 2.0, 1.0, 1.0);
+
+		assertEquals(red, topLeft.getPixel(1, 1));
+		assertEquals(green, topRight.getPixel(1, 1));
+		assertEquals(blue, bottomLeft.getPixel(1, 1));
+		assertEquals(yellow, bottomRight.getPixel(1, 1));
+	}
+
+	@Test
+	void autoTrimCropsUniformBordersAndPreservesSolidOrGradientImages() {
+		int w = 8;
+		int h = 6;
+		int[] framed = new int[w * h];
+		java.util.Arrays.fill(framed, 0xFFFFFFFF);
+		// Slight border compression noise within tolerance
+		framed[0] = 0xFFFCFCFC;
+		// 3x2 red subject at x=2..4, y=2..3
+		for (int y = 2; y <= 3; y++) {
+			for (int x = 2; x <= 4; x++) {
+				framed[y * w + x] = 0xFFE02020;
+			}
+		}
+
+		PixelImage trimmed = ImageResizer.autoTrim(new PixelImage(w, h, framed));
+		assertEquals(3, trimmed.width());
+		assertEquals(2, trimmed.height());
+		assertEquals(0xFFE02020, trimmed.getPixel(0, 0));
+		assertEquals(0xFFE02020, trimmed.getPixel(2, 1));
+
+		// Completely solid image should not collapse to zero
+		int[] solidPixels = new int[16];
+		java.util.Arrays.fill(solidPixels, 0xFF102030);
+		PixelImage solid = new PixelImage(4, 4, solidPixels);
+		PixelImage trimmedSolid = ImageResizer.autoTrim(solid);
+		assertEquals(4, trimmedSolid.width());
+		assertEquals(4, trimmedSolid.height());
+
+		// Gradient should not be trimmed
+		PixelImage gradient = PixelImage.createSampleGradient(32, 32);
+		PixelImage trimmedGradient = ImageResizer.autoTrim(gradient);
+		assertEquals(32, trimmedGradient.width());
+		assertEquals(32, trimmedGradient.height());
+	}
 }

@@ -85,6 +85,29 @@ public final class PixelImage {
 		return Arrays.copyOf(this.argb, this.argb.length);
 	}
 
+	/**
+	 * Returns a cropped sub-image covering [x, x + cropWidth) x [y, y + cropHeight).
+	 */
+	public PixelImage crop(int x, int y, int cropWidth, int cropHeight) {
+		if (cropWidth <= 0 || cropHeight <= 0) {
+			throw new IllegalArgumentException("Crop dimensions must be positive: " + cropWidth + "x" + cropHeight);
+		}
+		if (x < 0 || y < 0 || x + cropWidth > this.width || y + cropHeight > this.height) {
+			throw new IllegalArgumentException(
+				"Crop bounds out of range: (" + x + ", " + y + ", " + cropWidth + "x" + cropHeight
+					+ ") for " + this.width + "x" + this.height
+			);
+		}
+		if (x == 0 && y == 0 && cropWidth == this.width && cropHeight == this.height) {
+			return this;
+		}
+		int[] cropped = new int[cropWidth * cropHeight];
+		for (int row = 0; row < cropHeight; row++) {
+			System.arraycopy(this.argb, (y + row) * this.width + x, cropped, row * cropWidth, cropWidth);
+		}
+		return new PixelImage(cropWidth, cropHeight, cropped);
+	}
+
 	private static int compositeOverWhite(int argb) {
 		int a = (argb >>> 24) & 0xFF;
 		if (a == 255) {

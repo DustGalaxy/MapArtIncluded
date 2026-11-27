@@ -5,7 +5,10 @@ package com.midnull.mapartingame.convert;
  */
 public enum DitheringAlgorithm {
 	FLOYD_STEINBERG("floyd_steinberg"),
+	ATKINSON("atkinson"),
+	SIERRA_LITE("sierra_lite"),
 	ORDERED_BAYER_4X4("bayer_4x4"),
+	ORDERED_BAYER_8X8("bayer_8x8"),
 	NONE("none");
 
 	private final String id;

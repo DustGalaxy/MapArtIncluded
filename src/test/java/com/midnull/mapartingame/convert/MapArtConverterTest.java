@@ -104,6 +104,63 @@ class MapArtConverterTest {
 		assertEquals(256 * 128, result.blockCounts().values().stream().mapToInt(Integer::intValue).sum());
 	}
 
+	@Test
+	void newDitheringAlgorithmsProduceValidVariedOutputOnGradient() {
+		BlockPalette everything = BlockPalettePresets.get(BlockPalettePreset.EVERYTHING);
+		PixelImage gradient = PixelImage.createSampleGradient(128, 128);
+
+		for (DitheringAlgorithm algorithm : new DitheringAlgorithm[] {
+			DitheringAlgorithm.ATKINSON,
+			DitheringAlgorithm.SIERRA_LITE,
+			DitheringAlgorithm.ORDERED_BAYER_8X8
+		}) {
+			MapArtConversionResult result = MapArtConverter.convert(
+				gradient,
+				1,
+				1,
+				ScaleMode.STRETCH,
+				everything,
+				true,
+				algorithm
+			);
+			assertTrue(result.uniqueBlockCount() > 5, "Expected varied blocks for " + algorithm);
+			assertEquals(128 * 128, result.blockCounts().values().stream().mapToInt(Integer::intValue).sum());
+		}
+	}
+
+	@Test
+	void zeroDitheringStrengthMatchesNoneAndCiede2000PipelineRuns() {
+		BlockPalette everything = BlockPalettePresets.get(BlockPalettePreset.EVERYTHING);
+		PixelImage gradient = PixelImage.createSampleGradient(64, 64);
+
+		MapArtConversionResult noneResult = MapArtConverter.convert(
+			gradient,
+			ConversionOptions.builder(everything)
+				.scaleMode(ScaleMode.STRETCH)
+				.dithering(DitheringAlgorithm.NONE)
+				.colorMetric(ColorMetric.CIEDE2000)
+				.adjustments(0.05, 0.1, 0.1)
+				.denoiseJpeg(true)
+				.build()
+		);
+
+		for (DitheringAlgorithm algorithm : DitheringAlgorithm.values()) {
+			MapArtConversionResult zeroStrength = MapArtConverter.convert(
+				gradient,
+				ConversionOptions.builder(everything)
+					.scaleMode(ScaleMode.STRETCH)
+					.dithering(algorithm)
+					.ditheringStrength(0.0)
+					.colorMetric(ColorMetric.CIEDE2000)
+					.adjustments(0.05, 0.1, 0.1)
+					.denoiseJpeg(true)
+					.build()
+			);
+			assertEquals(noneResult.blockCounts(), zeroStrength.blockCounts());
+			assertEquals(noneResult.previewArgbAt(40, 40), zeroStrength.previewArgbAt(40, 40));
+		}
+	}
+
 	private static int[] filledArray(int length, int value) {
 		int[] arr = new int[length];
 		java.util.Arrays.fill(arr, value);
