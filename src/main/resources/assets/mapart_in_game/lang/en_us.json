@@ -1,0 +1,10 @@
+{
+	"key.category.mapart_in_game.general": "MapArt In-Game",
+	"key.mapart_in_game.open_editor": "Open MapArt Editor",
+	"screen.mapart_in_game.editor.title": "MapArt Editor (.litematic)",
+	"screen.mapart_in_game.editor.mode_staircase": "Mode: Staircase (3D)",
+	"screen.mapart_in_game.editor.mode_flat": "Mode: Flat (2D)",
+	"screen.mapart_in_game.editor.export_litematic": "Export .litematic",
+	"screen.mapart_in_game.editor.status_ready": "Select options & preview palette",
+	"screen.mapart_in_game.editor.status_wip": "Exporter coming in Step 4!"
+}

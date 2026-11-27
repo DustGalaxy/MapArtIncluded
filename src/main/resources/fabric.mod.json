@@ -1,31 +1,28 @@
 {
 	"schemaVersion": 1,
-	"id": "modid",
+	"id": "mapart_in_game",
 	"version": "${version}",
-	"name": "Example Mod",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "MapArt In-Game",
+	"description": "In-game map art editor and schematic exporter inspired by MapartCraft.",
 	"authors": [
-		"Me!"
+		"Midnull"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "CC0-1.0",
-	"icon": "assets/modid/icon.png",
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/mapart_in_game/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.ExampleMod"
+			"com.midnull.mapartingame.MapArtInGameMod"
 		],
 		"client": [
-			"com.example.client.ExampleModClient"
+			"com.midnull.mapartingame.client.MapArtInGameClient"
 		]
 	},
 	"mixins": [
-		"modid.mixins.json",
+		"mapart_in_game.mixins.json",
 		{
-			"config": "modid.client.mixins.json",
+			"config": "mapart_in_game.client.mixins.json",
 			"environment": "client"
 		}
 	],

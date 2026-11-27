@@ -1,0 +1,10 @@
+{
+	"key.category.mapart_in_game.general": "MapArt In-Game",
+	"key.mapart_in_game.open_editor": "Открыть редактор MapArt",
+	"screen.mapart_in_game.editor.title": "Редактор MapArt (.litematic)",
+	"screen.mapart_in_game.editor.mode_staircase": "Режим: Лесенка (3D)",
+	"screen.mapart_in_game.editor.mode_flat": "Режим: Плоский (2D)",
+	"screen.mapart_in_game.editor.export_litematic": "Экспорт в .litematic",
+	"screen.mapart_in_game.editor.status_ready": "Выбери режим и проверь палитру",
+	"screen.mapart_in_game.editor.status_wip": "Экспорт .litematic добавим на шаге 4!"
+}
