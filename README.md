@@ -16,7 +16,7 @@ Client-side Minecraft Fabric mod (`26.3`) for designing, editing, and exporting 
 ## Requirements
 
 - Minecraft `26.3`
-- Fabric Loader `>= 0.20.1`
+- Fabric Loader `>= 0.18.0`
 - Fabric API
 - Java `>= 25`
 
