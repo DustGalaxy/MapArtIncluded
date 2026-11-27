@@ -1,38 +1,91 @@
 package com.midnull.mapartingame.client.ui.slate;
 
+import com.midnull.mapartingame.config.UiTheme;
+import java.util.Objects;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.MapColor;
 
 /**
- * Design tokens and drawing utilities for the Modern Dark Slate UI theme.
+ * Active UI theme tokens and drawing utilities for the MapArt Editor.
  */
 public final class SlateTheme {
-	public static final int PANEL_BG = 0xF0141821;
-	public static final int SURFACE_BG = 0xFF1C2230;
-	public static final int SURFACE_HOVER = 0xFF252D3F;
-	public static final int SURFACE_ACTIVE = 0xFF28344B;
-	public static final int INPUT_BG = 0xFF10141C;
-	public static final int HEADER_BG = 0xFF171C28;
+	private static UiTheme currentTheme = UiTheme.DARK_SLATE;
 
-	public static final int BORDER_SUBTLE = 0xFF2E374D;
-	public static final int BORDER_HOVER = 0xFF475573;
-	public static final int ACCENT_CYAN = 0xFF38BDF8;
-	public static final int ACCENT_BLUE = 0xFF4F8EF7;
-	public static final int ACCENT_FILL = 0xFF223C63;
-	public static final int ACCENT_FILL_HOVER = 0xFF2B4D7E;
+	public static int PANEL_BG = UiTheme.DARK_SLATE.panelBg();
+	public static int SURFACE_BG = UiTheme.DARK_SLATE.surfaceBg();
+	public static int SURFACE_HOVER = UiTheme.DARK_SLATE.surfaceHover();
+	public static int SURFACE_ACTIVE = UiTheme.DARK_SLATE.surfaceActive();
+	public static int INPUT_BG = UiTheme.DARK_SLATE.inputBg();
+	public static int HEADER_BG = UiTheme.DARK_SLATE.headerBg();
 
-	public static final int SUCCESS = 0xFF34D399;
-	public static final int WARNING = 0xFFFBBF24;
-	public static final int DANGER = 0xFFF87171;
+	public static int BORDER_SUBTLE = UiTheme.DARK_SLATE.borderSubtle();
+	public static int BORDER_HOVER = UiTheme.DARK_SLATE.borderHover();
+	public static int ACCENT_CYAN = UiTheme.DARK_SLATE.accentPrimary();
+	public static int ACCENT_BLUE = UiTheme.DARK_SLATE.accentSecondary();
+	public static int ACCENT_FILL = UiTheme.DARK_SLATE.accentFill();
+	public static int ACCENT_FILL_HOVER = UiTheme.DARK_SLATE.accentFillHover();
 
-	public static final int TEXT_PRIMARY = 0xFFE8EEF7;
-	public static final int TEXT_SECONDARY = 0xFFB8C4D8;
-	public static final int TEXT_MUTED = 0xFF8A97AD;
-	public static final int TEXT_DISABLED = 0xFF566277;
+	public static int SUCCESS = UiTheme.DARK_SLATE.success();
+	public static int WARNING = UiTheme.DARK_SLATE.warning();
+	public static int DANGER = UiTheme.DARK_SLATE.danger();
+
+	public static int TEXT_PRIMARY = UiTheme.DARK_SLATE.textPrimary();
+	public static int TEXT_SECONDARY = UiTheme.DARK_SLATE.textSecondary();
+	public static int TEXT_MUTED = UiTheme.DARK_SLATE.textMuted();
+	public static int TEXT_DISABLED = UiTheme.DARK_SLATE.textDisabled();
+	public static int TEXT_ON_ACCENT = UiTheme.DARK_SLATE.textOnAccent();
+	public static int DROPDOWN_SHADOW = UiTheme.DARK_SLATE.dropdownShadow();
+	public static boolean TEXT_SHADOW = !UiTheme.DARK_SLATE.isLight();
 
 	private SlateTheme() {
+	}
+
+	public static UiTheme currentTheme() {
+		return currentTheme;
+	}
+
+	/**
+	 * Applies {@code theme} immediately to all live UI color tokens.
+	 */
+	public static void apply(UiTheme theme) {
+		UiTheme next = Objects.requireNonNull(theme, "theme");
+		currentTheme = next;
+		PANEL_BG = next.panelBg();
+		SURFACE_BG = next.surfaceBg();
+		SURFACE_HOVER = next.surfaceHover();
+		SURFACE_ACTIVE = next.surfaceActive();
+		INPUT_BG = next.inputBg();
+		HEADER_BG = next.headerBg();
+		BORDER_SUBTLE = next.borderSubtle();
+		BORDER_HOVER = next.borderHover();
+		ACCENT_CYAN = next.accentPrimary();
+		ACCENT_BLUE = next.accentSecondary();
+		ACCENT_FILL = next.accentFill();
+		ACCENT_FILL_HOVER = next.accentFillHover();
+		SUCCESS = next.success();
+		WARNING = next.warning();
+		DANGER = next.danger();
+		TEXT_PRIMARY = next.textPrimary();
+		TEXT_SECONDARY = next.textSecondary();
+		TEXT_MUTED = next.textMuted();
+		TEXT_DISABLED = next.textDisabled();
+		TEXT_ON_ACCENT = next.textOnAccent();
+		DROPDOWN_SHADOW = next.dropdownShadow();
+		TEXT_SHADOW = !next.isLight();
+	}
+
+	public static void drawText(GuiGraphicsExtractor graphics, Font font, String text, int x, int y, int color) {
+		graphics.text(font, text, x, y, color, TEXT_SHADOW);
+	}
+
+	public static void drawText(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color) {
+		graphics.text(font, text, x, y, color, TEXT_SHADOW);
+	}
+
+	public static void drawCenteredText(GuiGraphicsExtractor graphics, Font font, String text, int centerX, int y, int color) {
+		graphics.text(font, text, centerX - font.width(text) / 2, y, color, TEXT_SHADOW);
 	}
 
 	public static void drawCard(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int bgColor, int borderColor) {

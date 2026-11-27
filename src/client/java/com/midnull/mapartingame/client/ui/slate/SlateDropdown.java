@@ -149,8 +149,8 @@ public final class SlateDropdown<T> extends AbstractWidget {
 		String label = SlateTheme.ellipsize(font, fullText, textMaxW);
 		int textY = getY() + (getHeight() - font.lineHeight) / 2;
 
-		graphics.text(font, label, getX() + pad, textY, textColor);
-		graphics.text(font, arrow, getX() + getWidth() - pad - arrowW, textY, this.active ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_DISABLED);
+		SlateTheme.drawText(graphics, font, label, getX() + pad, textY, textColor);
+		SlateTheme.drawText(graphics, font, arrow, getX() + getWidth() - pad - arrowW, textY, this.active ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_DISABLED);
 
 		if (this.open) {
 			setTooltip(null);
@@ -171,7 +171,7 @@ public final class SlateDropdown<T> extends AbstractWidget {
 		MenuBounds bounds = computeMenuBounds(screenHeight);
 		clampScroll(bounds.maxScroll());
 
-		graphics.fill(bounds.x() + 2, bounds.y() + 2, bounds.x() + bounds.width() + 2, bounds.y() + bounds.height() + 2, 0x90000000);
+		graphics.fill(bounds.x() + 2, bounds.y() + 2, bounds.x() + bounds.width() + 2, bounds.y() + bounds.height() + 2, SlateTheme.DROPDOWN_SHADOW);
 		SlateTheme.drawCard(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), SlateTheme.PANEL_BG, SlateTheme.ACCENT_CYAN);
 
 		int innerX = bounds.x() + MENU_PAD;
@@ -205,7 +205,7 @@ public final class SlateDropdown<T> extends AbstractWidget {
 
 			String text = SlateTheme.ellipsize(font, this.optionFormatter.apply(option), Math.max(8, innerW - 10));
 			int textColor = isSelected ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_PRIMARY;
-			graphics.text(font, text, innerX + 6, rowY + (ROW_HEIGHT - 1 - font.lineHeight) / 2, textColor);
+			SlateTheme.drawText(graphics, font, text, innerX + 6, rowY + (ROW_HEIGHT - 1 - font.lineHeight) / 2, textColor);
 		}
 		graphics.disableScissor();
 

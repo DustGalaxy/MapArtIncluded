@@ -159,9 +159,9 @@ public final class SlateButton extends AbstractWidget {
 		int textY = getY() + (getHeight() - font.lineHeight) / 2;
 
 		if (this.centeredText && iconSize == 0) {
-			graphics.centeredText(font, label, getX() + getWidth() / 2, textY, textColor);
+			SlateTheme.drawCenteredText(graphics, font, label, getX() + getWidth() / 2, textY, textColor);
 		} else {
-			graphics.text(font, label, textAreaX, textY, textColor);
+			SlateTheme.drawText(graphics, font, label, textAreaX, textY, textColor);
 		}
 
 		if (this.customTooltip == null) {

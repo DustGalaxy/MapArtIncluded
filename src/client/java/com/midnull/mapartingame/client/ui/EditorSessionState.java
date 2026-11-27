@@ -16,6 +16,8 @@ import com.midnull.mapartingame.palette.TargetGameVersion;
 import com.midnull.mapartingame.schematic.MapArtVoxelGrid;
 import com.midnull.mapartingame.schematic.StaircaseHeightLimit;
 import com.midnull.mapartingame.schematic.SupportMode;
+import com.midnull.mapartingame.schematic.TileHeightMode;
+import com.midnull.mapartingame.schematic.TiledZipExporter;
 import java.nio.file.Path;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
@@ -130,6 +132,8 @@ public final class EditorSessionState {
 	public String exportFileName;
 	public boolean customExportName;
 	public boolean overwriteExisting;
+	public String tileZipFormatId;
+	public TileHeightMode tileHeightMode;
 
 	// Cached computed artifacts
 	public PixelImage preparedBeforeImage;
@@ -204,6 +208,8 @@ public final class EditorSessionState {
 		this.exportFileName = "sample_gradient_1x1_3d";
 		this.customExportName = false;
 		this.overwriteExisting = false;
+		this.tileZipFormatId = "litematic";
+		this.tileHeightMode = TileHeightMode.INDEPENDENT;
 
 		this.preparedBeforeImage = null;
 		this.baseConversion = null;
@@ -213,19 +219,6 @@ public final class EditorSessionState {
 	}
 
 	public static String formatStackSummary(int count) {
-		if (count <= 0) {
-			return "0";
-		}
-		int shulkers = count / (27 * 64);
-		int remAfterSb = count % (27 * 64);
-		int stacks = remAfterSb / 64;
-		int items = remAfterSb % 64;
-		if (shulkers > 0) {
-			return shulkers + "sb " + stacks + "st " + items;
-		}
-		if (stacks > 0) {
-			return stacks + "st+" + items;
-		}
-		return Integer.toString(items);
+		return TiledZipExporter.formatStackSummary(count);
 	}
 }

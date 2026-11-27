@@ -97,4 +97,24 @@ public final class MapArtConversionResult {
 	public int uniqueBlockCount() {
 		return this.blockCounts.size();
 	}
+
+	/**
+	 * Extracts a single 1x1 (128x128) map tile from this conversion result.
+	 */
+	public MapArtConversionResult sliceTile(int tileCol, int tileRow) {
+		if (tileCol < 0 || tileCol >= this.mapsWide || tileRow < 0 || tileRow >= this.mapsHigh) {
+			throw new IllegalArgumentException(
+				"Tile (" + tileCol + ", " + tileRow + ") out of bounds for " + this.mapsWide + "x" + this.mapsHigh
+			);
+		}
+		int tileSize = ImageResizer.MAP_SIZE;
+		int startX = tileCol * tileSize;
+		int startY = tileRow * tileSize;
+		PaletteShade[] tilePixels = new PaletteShade[tileSize * tileSize];
+		for (int ly = 0; ly < tileSize; ly++) {
+			int srcOffset = (startY + ly) * this.width + startX;
+			System.arraycopy(this.pixels, srcOffset, tilePixels, ly * tileSize, tileSize);
+		}
+		return new MapArtConversionResult(1, 1, this.staircaseMode, tilePixels);
+	}
 }

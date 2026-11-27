@@ -52,6 +52,9 @@ public final class SearchEditBox extends EditBox {
 
 	@Override
 	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		setTextColor(SlateTheme.TEXT_PRIMARY);
+		setTextColorUneditable(SlateTheme.TEXT_DISABLED);
+		setTextShadow(SlateTheme.TEXT_SHADOW);
 		int border = this.isFocused() ? SlateTheme.ACCENT_CYAN : (this.isHovered() ? SlateTheme.BORDER_HOVER : SlateTheme.BORDER_SUBTLE);
 		SlateTheme.drawCard(graphics, this.outerX, this.outerY, this.outerWidth, this.outerHeight, SlateTheme.INPUT_BG, border);
 
@@ -62,7 +65,8 @@ public final class SearchEditBox extends EditBox {
 			int clearY = this.outerY + (this.outerHeight - 8) / 2;
 			boolean hoverClear = mouseX >= clearX - 2 && mouseX <= this.outerX + this.outerWidth
 				&& mouseY >= this.outerY && mouseY <= this.outerY + this.outerHeight;
-			graphics.text(
+			SlateTheme.drawText(
+				graphics,
 				Minecraft.getInstance().font,
 				"x",
 				clearX + 2,

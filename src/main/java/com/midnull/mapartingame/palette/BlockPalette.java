@@ -143,8 +143,10 @@ public final class BlockPalette {
 				.filter(block -> BlockCatalog.isAvailableIn(block, targetVersion))
 				.toList();
 			if (compatible.isEmpty()) {
-				compatible = BlockCatalog.blocksForColor(entry.mapColor(), false, false, targetVersion).stream()
+				boolean survivalOnly = this.preset == BlockPalettePreset.SURVIVAL_SAFE;
+				compatible = BlockCatalog.blocksForColor(entry.mapColor(), survivalOnly, survivalOnly, targetVersion).stream()
 					.map(BlockCatalog.CatalogEntry::block)
+					.filter(block -> !survivalOnly || BlockCatalog.isSurvivalSafe(block))
 					.toList();
 			}
 			if (!compatible.isEmpty()) {

@@ -155,5 +155,20 @@
 	"screen.mapart_in_game.editor.glass_block": "Стекло (Прозрачное)",
 	"screen.mapart_in_game.editor.active_brush_simple": "Кисть: %s",
 	"screen.mapart_in_game.editor.empty_pixel": "Пустота (Воздух)",
-	"screen.mapart_in_game.editor.transparent_tag": "Прозрачный"
+	"screen.mapart_in_game.editor.transparent_tag": "Прозрачный",
+	"screen.mapart_in_game.theme.button": "Тема: %s",
+	"screen.mapart_in_game.theme.tooltip": "Выбрать цветовую тему интерфейса (сохраняется автоматически)",
+	"screen.mapart_in_game.editor.status_theme": "Тема интерфейса: %s",
+	"screen.mapart_in_game.theme.dark_slate": "Тёмный сланец",
+	"screen.mapart_in_game.theme.obsidian": "Обсидиан",
+	"screen.mapart_in_game.theme.light_paper": "Светлая бумага",
+	"screen.mapart_in_game.theme.vanilla_mc": "Ванильный MC",
+	"screen.mapart_in_game.theme.forest_emerald": "Изумрудный лес",
+	"screen.mapart_in_game.theme.amethyst_dusk": "Аметист",
+	"screen.mapart_in_game.export.zip_tiles": "Архив .zip (1x1)",
+	"screen.mapart_in_game.export.zip_tiles.tooltip": "Разбить арт на тайлы 1x1 (128x128) с координатами и materials.txt",
+	"screen.mapart_in_game.export.tile_height.independent": "От y=0",
+	"screen.mapart_in_game.export.tile_height.connected": "Стыковка Y",
+	"screen.mapart_in_game.export.tile_height.tooltip": "От y=0: каждый тайл строится с нуля и со своей noob-line; Стыковка Y: сохраняет общую высоту лесенки на стыках тайлов",
+	"screen.mapart_in_game.editor.status_exported_zip": "Экспортировано тайлов (%s) в %s"
 }

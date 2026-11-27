@@ -3,14 +3,14 @@
 	"id": "mapart_in_game",
 	"version": "${version}",
 	"name": "MapArt In-Game",
-	"description": "In-game map art editor and schematic exporter inspired by MapartCraft.",
+	"description": "In-game MapArt editor and schematic exporter: 5-step wizard, 6 UI themes, CIEDE2000 & dithering, pixel editor, .litematic/.nbt/.png and 1x1 tiled .zip export.",
 	"authors": [
 		"Midnull"
 	],
 	"contact": {},
 	"license": "MIT",
 	"icon": "assets/mapart_in_game/icon.png",
-	"environment": "*",
+	"environment": "client",
 	"entrypoints": {
 		"main": [
 			"com.midnull.mapartingame.MapArtInGameMod"

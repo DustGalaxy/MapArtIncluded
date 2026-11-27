@@ -111,8 +111,8 @@ public final class SlateSlider extends AbstractWidget {
 		int textY = getY() + 3;
 		int labelColor = this.active ? SlateTheme.TEXT_SECONDARY : SlateTheme.TEXT_DISABLED;
 		int valColor = this.active ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_DISABLED;
-		graphics.text(font, labelStr, getX() + pad, textY, labelColor);
-		graphics.text(font, valueStr, getX() + getWidth() - pad - valueW, textY, valColor);
+		SlateTheme.drawText(graphics, font, labelStr, getX() + pad, textY, labelColor);
+		SlateTheme.drawText(graphics, font, valueStr, getX() + getWidth() - pad - valueW, textY, valColor);
 
 		int trackX = getX() + pad;
 		int trackW = Math.max(10, getWidth() - pad * 2);

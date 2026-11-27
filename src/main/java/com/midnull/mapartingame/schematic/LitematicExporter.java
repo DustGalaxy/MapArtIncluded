@@ -2,6 +2,7 @@ package com.midnull.mapartingame.schematic;
 
 import com.midnull.mapartingame.convert.MapArtConversionResult;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -79,6 +80,20 @@ public final class LitematicExporter {
 		return outputFile;
 	}
 
+	public static void exportGridToStream(
+		MapArtVoxelGrid grid,
+		OutputStream output,
+		String schematicName,
+		String author,
+		String description,
+		String sourceImageName
+	) throws IOException {
+		Objects.requireNonNull(grid, "grid");
+		Objects.requireNonNull(output, "output");
+		CompoundTag root = toNbt(grid, schematicName, author, description, sourceImageName);
+		NbtIo.writeCompressed(root, output);
+	}
+
 	public static CompoundTag toNbt(
 		MapArtVoxelGrid grid,
 		String schematicName,
@@ -107,26 +122,29 @@ public final class LitematicExporter {
 		paletteIndices.put(air, 0);
 
 		int volume = grid.volume();
-		int[] rawIndices = new int[volume];
 		for (int y = 0; y < grid.sizeY(); y++) {
 			for (int z = 0; z < grid.sizeZ(); z++) {
 				for (int x = 0; x < grid.sizeX(); x++) {
 					BlockState state = grid.getBlockState(x, y, z);
-					int paletteIndex = paletteIndices.computeIfAbsent(state, key -> {
+					paletteIndices.computeIfAbsent(state, key -> {
 						int nextId = palette.size();
 						palette.add(key);
 						return nextId;
 					});
-					int idx = MapArtVoxelGrid.litematicIndex(x, y, z, grid.sizeX(), grid.sizeZ());
-					rawIndices[idx] = paletteIndex;
 				}
 			}
 		}
 
 		int bitsPerEntry = LitematicBitArray.bitsForPaletteSize(palette.size());
 		LitematicBitArray bitArray = new LitematicBitArray(bitsPerEntry, volume);
-		for (int i = 0; i < volume; i++) {
-			bitArray.set(i, rawIndices[i]);
+		for (int y = 0; y < grid.sizeY(); y++) {
+			for (int z = 0; z < grid.sizeZ(); z++) {
+				for (int x = 0; x < grid.sizeX(); x++) {
+					int paletteIndex = paletteIndices.get(grid.getBlockState(x, y, z));
+					int idx = MapArtVoxelGrid.litematicIndex(x, y, z, grid.sizeX(), grid.sizeZ());
+					bitArray.set(idx, paletteIndex);
+				}
+			}
 		}
 
 		ListTag paletteTag = new ListTag();

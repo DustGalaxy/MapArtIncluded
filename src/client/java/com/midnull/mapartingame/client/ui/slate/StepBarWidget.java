@@ -77,14 +77,14 @@ public final class StepBarWidget extends AbstractWidget {
 				: (completed ? SlateTheme.SUCCESS : SlateTheme.INPUT_BG);
 			graphics.fill(badgeX, badgeY, badgeX + badgeSize, badgeY + badgeSize, badgeBg);
 			String numStr = Integer.toString(step.index() + 1);
-			int numColor = (activeTab || completed) ? 0xFF0E131B : SlateTheme.TEXT_MUTED;
-			graphics.centeredText(font, numStr, badgeX + badgeSize / 2, badgeY + (badgeSize - 7) / 2, numColor);
+			int numColor = (activeTab || completed) ? SlateTheme.TEXT_ON_ACCENT : SlateTheme.TEXT_MUTED;
+			SlateTheme.drawCenteredText(graphics, font, numStr, badgeX + badgeSize / 2, badgeY + (badgeSize - 7) / 2, numColor);
 
 			int titleX = badgeX + badgeSize + 4;
 			int titleMaxW = Math.max(4, tabX + w - 4 - titleX);
 			String title = SlateTheme.ellipsize(font, Component.translatable(step.translationKey()), titleMaxW);
 			int textColor = activeTab ? SlateTheme.TEXT_PRIMARY : (hovered ? SlateTheme.TEXT_SECONDARY : SlateTheme.TEXT_MUTED);
-			graphics.text(font, title, titleX, getY() + (getHeight() - font.lineHeight) / 2, textColor);
+			SlateTheme.drawText(graphics, font, title, titleX, getY() + (getHeight() - font.lineHeight) / 2, textColor);
 		}
 
 		if (hoveredStep != null) {

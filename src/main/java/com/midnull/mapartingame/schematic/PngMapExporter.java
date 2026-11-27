@@ -4,6 +4,7 @@ import com.midnull.mapartingame.convert.MapArtConversionResult;
 import com.midnull.mapartingame.convert.PixelImage;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -26,17 +27,29 @@ public final class PngMapExporter {
 		return exportPixels(image.width(), image.height(), image.copyPixels(), outputFile);
 	}
 
+	public static void exportToStream(MapArtConversionResult conversion, OutputStream output) throws IOException {
+		Objects.requireNonNull(conversion, "conversion");
+		exportPixelsToStream(conversion.width(), conversion.height(), conversion.copyPreviewArgb(), output);
+	}
+
 	private static Path exportPixels(int width, int height, int[] argb, Path outputFile) throws IOException {
 		Objects.requireNonNull(outputFile, "outputFile");
 		Path parent = outputFile.getParent();
 		if (parent != null) {
 			Files.createDirectories(parent);
 		}
-		BufferedImage buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-		buffered.setRGB(0, 0, width, height, argb, 0, width);
-		if (!ImageIO.write(buffered, "png", outputFile.toFile())) {
-			throw new IOException("No PNG ImageIO writer available");
+		try (OutputStream out = Files.newOutputStream(outputFile)) {
+			exportPixelsToStream(width, height, argb, out);
 		}
 		return outputFile;
+	}
+
+	private static void exportPixelsToStream(int width, int height, int[] argb, OutputStream output) throws IOException {
+		Objects.requireNonNull(output, "output");
+		BufferedImage buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+		buffered.setRGB(0, 0, width, height, argb, 0, width);
+		if (!ImageIO.write(buffered, "png", output)) {
+			throw new IOException("No PNG ImageIO writer available");
+		}
 	}
 }

@@ -38,13 +38,20 @@ public record ConversionOptions(
 		Objects.requireNonNull(palette, "palette");
 		Objects.requireNonNull(dithering, "dithering");
 		Objects.requireNonNull(colorMetric, "colorMetric");
-		zoom = Math.max(ImageResizer.MIN_ZOOM, Math.min(ImageResizer.MAX_ZOOM, zoom));
-		panX = Math.max(-1.0, Math.min(1.0, panX));
-		panY = Math.max(-1.0, Math.min(1.0, panY));
-		ditheringStrength = Math.max(0.0, Math.min(1.0, ditheringStrength));
-		brightness = Math.max(-1.0, Math.min(1.0, brightness));
-		contrast = Math.max(-1.0, Math.min(1.0, contrast));
-		saturation = Math.max(-1.0, Math.min(1.0, saturation));
+		zoom = clampFinite(zoom, ImageResizer.MIN_ZOOM, ImageResizer.MAX_ZOOM, 1.0);
+		panX = clampFinite(panX, -1.0, 1.0, 0.0);
+		panY = clampFinite(panY, -1.0, 1.0, 0.0);
+		ditheringStrength = clampFinite(ditheringStrength, 0.0, 1.0, 1.0);
+		brightness = clampFinite(brightness, -1.0, 1.0, 0.0);
+		contrast = clampFinite(contrast, -1.0, 1.0, 0.0);
+		saturation = clampFinite(saturation, -1.0, 1.0, 0.0);
+	}
+
+	private static double clampFinite(double value, double min, double max, double fallback) {
+		if (!Double.isFinite(value)) {
+			return fallback;
+		}
+		return Math.max(min, Math.min(max, value));
 	}
 
 	public static Builder builder(BlockPalette palette) {

@@ -57,6 +57,9 @@ public final class MapArtVoxelGrid {
 		return build(conversion, new VoxelBuildOptions(true, noobLineBlock, supportBlock, SupportMode.DEPENDENT_ONLY));
 	}
 
+	public record GridSlice(MapArtVoxelGrid grid, int originY) {
+	}
+
 	private record ColumnLayout(
 		int sizeX,
 		int sizeY,
@@ -99,6 +102,77 @@ public final class MapArtVoxelGrid {
 			}
 		}
 
+		return fromRawVolume(sizeX, sizeY, sizeZ, grid, layout.effectiveConversion());
+	}
+
+	/**
+	 * Slices an X/Z sub-box from this grid, shifting placed blocks down to a compact local Y=0 base
+	 * while returning the original {@code originY} offset for world-aligned placement.
+	 */
+	public GridSlice sliceRegion(
+		int startX,
+		int startZ,
+		int width,
+		int length,
+		MapArtConversionResult tileEffectiveConversion
+	) {
+		Objects.requireNonNull(tileEffectiveConversion, "tileEffectiveConversion");
+		if (startX < 0 || startZ < 0 || width <= 0 || length <= 0
+			|| startX + width > this.sizeX || startZ + length > this.sizeZ) {
+			throw new IllegalArgumentException(
+				"Slice (" + startX + ", " + startZ + ", " + width + "x" + length
+					+ ") out of bounds for " + this.sizeX + "x" + this.sizeZ
+			);
+		}
+
+		int minY = Integer.MAX_VALUE;
+		int maxY = Integer.MIN_VALUE;
+		for (int y = 0; y < this.sizeY; y++) {
+			for (int lz = 0; lz < length; lz++) {
+				for (int lx = 0; lx < width; lx++) {
+					if (!getBlockState(startX + lx, y, startZ + lz).isAir()) {
+						if (y < minY) {
+							minY = y;
+						}
+						if (y > maxY) {
+							maxY = y;
+						}
+					}
+				}
+			}
+		}
+
+		if (minY == Integer.MAX_VALUE) {
+			minY = 0;
+			maxY = 0;
+		}
+		int sliceY = maxY - minY + 1;
+		BlockState air = Blocks.AIR.defaultBlockState();
+		BlockState[] sliced = new BlockState[width * sliceY * length];
+		java.util.Arrays.fill(sliced, air);
+
+		for (int ly = 0; ly < sliceY; ly++) {
+			int srcY = minY + ly;
+			for (int lz = 0; lz < length; lz++) {
+				for (int lx = 0; lx < width; lx++) {
+					BlockState state = getBlockState(startX + lx, srcY, startZ + lz);
+					if (!state.isAir()) {
+						sliced[litematicIndex(lx, ly, lz, width, length)] = state;
+					}
+				}
+			}
+		}
+
+		return new GridSlice(fromRawVolume(width, sliceY, length, sliced, tileEffectiveConversion), minY);
+	}
+
+	private static MapArtVoxelGrid fromRawVolume(
+		int sizeX,
+		int sizeY,
+		int sizeZ,
+		BlockState[] grid,
+		MapArtConversionResult effectiveConversion
+	) {
 		Map<Block, Integer> counts = new LinkedHashMap<>();
 		int placed = 0;
 		for (BlockState state : grid) {
@@ -123,7 +197,7 @@ public final class MapArtVoxelGrid {
 			grid,
 			placed,
 			Collections.unmodifiableMap(sortedCounts),
-			layout.effectiveConversion()
+			effectiveConversion
 		);
 	}
 

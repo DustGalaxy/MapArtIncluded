@@ -142,8 +142,8 @@ public final class ImageResizer {
 			maxY--;
 		}
 
-		int leftAnchor = source.getPixel(0, 0);
-		int rightAnchor = source.getPixel(w - 1, h - 1);
+		int leftAnchor = source.getPixel(0, minY);
+		int rightAnchor = source.getPixel(w - 1, minY);
 		int minX = 0;
 		int maxX = w - 1;
 		while (minX <= maxX && isColumnMatching(source, minX, minY, maxY, leftAnchor, tol)) {

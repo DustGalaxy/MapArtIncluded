@@ -155,5 +155,20 @@
 	"screen.mapart_in_game.editor.glass_block": "Glass (Transparent)",
 	"screen.mapart_in_game.editor.active_brush_simple": "Active: %s",
 	"screen.mapart_in_game.editor.empty_pixel": "Empty (Air)",
-	"screen.mapart_in_game.editor.transparent_tag": "Transparent"
+	"screen.mapart_in_game.editor.transparent_tag": "Transparent",
+	"screen.mapart_in_game.theme.button": "Theme: %s",
+	"screen.mapart_in_game.theme.tooltip": "Switch editor UI color theme (saved automatically)",
+	"screen.mapart_in_game.editor.status_theme": "UI theme: %s",
+	"screen.mapart_in_game.theme.dark_slate": "Dark Slate",
+	"screen.mapart_in_game.theme.obsidian": "Obsidian",
+	"screen.mapart_in_game.theme.light_paper": "Light Paper",
+	"screen.mapart_in_game.theme.vanilla_mc": "Vanilla MC",
+	"screen.mapart_in_game.theme.forest_emerald": "Forest Emerald",
+	"screen.mapart_in_game.theme.amethyst_dusk": "Amethyst Dusk",
+	"screen.mapart_in_game.export.zip_tiles": "Export .zip (1x1)",
+	"screen.mapart_in_game.export.zip_tiles.tooltip": "Split map-art into 1x1 (128x128) tiles with 3D coordinates + materials.txt",
+	"screen.mapart_in_game.export.tile_height.independent": "Base: y=0",
+	"screen.mapart_in_game.export.tile_height.connected": "Sync Y",
+	"screen.mapart_in_game.export.tile_height.tooltip": "Base: y=0 builds each 1x1 tile from y=0 with its own noob-line; Sync Y preserves global staircase heights across tile borders",
+	"screen.mapart_in_game.editor.status_exported_zip": "Exported %s tiles to %s"
 }

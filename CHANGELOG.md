@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0 — 2026-11-27
+
+Initial public release of **MapArt In-Game** for Minecraft `26.3` (Fabric).
+
+### Highlights
+- **5-Step MapArt Editor** (`M` keybind & `/mapart` client command) with persistent session state.
+- **Image & Schematic Gallery**: thumbnail scanner for `mapart_in_game/input/`, drag-and-drop support, and `.litematic` re-import from `schematics/`.
+- **Framing & Cutouts**: `1x1` to `8x8` map grids, interactive crop/zoom/pan, Auto-Trim, and `Void (Air)` / `Glass` cutout backgrounds with PNG alpha preservation.
+- **Palette & Version Compatibility**: 6 presets, `BlockCatalog` search with Delta E similarity ranking, `No Falling` / `No Liquid` filters, `TargetGameVersion` migration (`1.16.5`–`26.3`), configurable support & noob-line blocks, and staircase height capping.
+- **Conversion & Pixel Editing**: `CIE76` / `CIEDE2000`, 6 dithering modes (`Floyd-Steinberg`, `Atkinson`, `Sierra Lite`, `Bayer 4x4`, `Bayer 8x8`, `None`), color adjustments, JPEG denoise, Before/After comparison, and brush/eyedropper/eraser with `Ctrl+Z` / `Ctrl+Y` undo/redo.
+- **Multi-Format & Tiled ZIP Export**: `.litematic`, `.nbt`, `.png`, clipboard material list, and `1x1` tiled `.zip` packaging (`Independent y=0` and `Connected Height Sync Y`) with 3-coordinate filenames and `materials.txt`.
+- **6 UI Themes & i18n**: `Dark Slate`, `Obsidian`, `Light Paper`, `Vanilla MC`, `Forest Emerald`, `Amethyst Dusk` persisted in `config/mapart_in_game.json`; full `en_us` and `ru_ru` translations.

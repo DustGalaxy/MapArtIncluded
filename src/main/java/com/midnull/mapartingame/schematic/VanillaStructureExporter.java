@@ -2,6 +2,7 @@ package com.midnull.mapartingame.schematic;
 
 import com.midnull.mapartingame.convert.MapArtConversionResult;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -48,6 +49,12 @@ public final class VanillaStructureExporter {
 		}
 		NbtIo.writeCompressed(root, outputFile);
 		return outputFile;
+	}
+
+	public static void exportGridToStream(MapArtVoxelGrid grid, OutputStream output) throws IOException {
+		Objects.requireNonNull(grid, "grid");
+		Objects.requireNonNull(output, "output");
+		NbtIo.writeCompressed(toNbt(grid), output);
 	}
 
 	public static CompoundTag toNbt(MapArtVoxelGrid grid) {

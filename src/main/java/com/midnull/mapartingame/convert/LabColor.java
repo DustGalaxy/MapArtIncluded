@@ -45,10 +45,7 @@ public record LabColor(double l, double a, double b) {
 	}
 
 	public double distanceSquared(LabColor other, ColorMetric metric) {
-		return switch (metric) {
-			case CIE76 -> distanceSquared(other);
-			case CIEDE2000 -> ciede2000Squared(other);
-		};
+		return ColorMetricRegistry.get(metric).distanceSquared(this, other);
 	}
 
 	/**

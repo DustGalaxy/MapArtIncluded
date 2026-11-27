@@ -313,7 +313,7 @@ public final class LitematicImporter {
 		int sizeX = Math.abs(rawSizeX);
 		int sizeY = Math.abs(rawSizeY);
 		int sizeZ = Math.abs(rawSizeZ);
-		if (sizeX == 0 || sizeY == 0 || sizeZ == 0) {
+		if (sizeX <= 0 || sizeY <= 0 || sizeZ <= 0) {
 			throw new IOException("Invalid .litematic region size: " + rawSizeX + "x" + rawSizeY + "x" + rawSizeZ);
 		}
 
@@ -331,9 +331,19 @@ public final class LitematicImporter {
 
 		long[] packed = regionTag.getLongArray("BlockStates")
 			.orElseThrow(() -> new IOException("Invalid .litematic region: missing BlockStates"));
-		int volume = sizeX * sizeY * sizeZ;
+		int volume;
+		try {
+			volume = Math.multiplyExact(Math.multiplyExact(sizeX, sizeY), sizeZ);
+		} catch (ArithmeticException ex) {
+			throw new IOException("Invalid .litematic region volume overflow", ex);
+		}
 		int bitsPerEntry = LitematicBitArray.bitsForPaletteSize(palette.size());
-		LitematicBitArray bitArray = new LitematicBitArray(bitsPerEntry, volume, packed);
+		LitematicBitArray bitArray;
+		try {
+			bitArray = new LitematicBitArray(bitsPerEntry, volume, packed);
+		} catch (IllegalArgumentException ex) {
+			throw new IOException("Invalid .litematic region BlockStates: " + ex.getMessage(), ex);
+		}
 		return new DecodedRegion(originX, originY, originZ, sizeX, sizeY, sizeZ, palette, bitArray);
 	}
 
