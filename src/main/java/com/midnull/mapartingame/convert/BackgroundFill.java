@@ -40,7 +40,7 @@ public enum BackgroundFill {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapart_in_game.editor.background." + this.id;
+		return "screen.mapartincluded.editor.background." + this.id;
 	}
 
 	public BackgroundFill next() {

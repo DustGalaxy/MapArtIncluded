@@ -60,8 +60,8 @@ public interface EditorPanelHost {
 	default Component flattenStripsLabel() {
 		return Component.translatable(
 			session().flattenSolidRuns
-				? "screen.mapart_in_game.editor.flatten_strips_on"
-				: "screen.mapart_in_game.editor.flatten_strips_off"
+				? "screen.mapartincluded.editor.flatten_strips_on"
+				: "screen.mapartincluded.editor.flatten_strips_off"
 		);
 	}
 }

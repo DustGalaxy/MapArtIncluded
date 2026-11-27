@@ -6,15 +6,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Common entrypoint for MapArt In-Game (runs on both logical client and server).
+ * Common entrypoint for MapArtIncluded (runs on both logical client and server).
  */
 public class MapArtInGameMod implements ModInitializer {
-	public static final String MOD_ID = "mapart_in_game";
+	public static final String MOD_ID = "mapartincluded";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
-		LOGGER.info("Initializing MapArt In-Game");
+		LOGGER.info("Initializing MapArtIncluded");
 	}
 
 	public static Identifier id(String path) {

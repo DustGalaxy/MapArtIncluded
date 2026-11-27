@@ -169,7 +169,7 @@ public final class EditorSessionController {
 			BlockPaletteEntry first = this.session.activePalette.getEntries().getFirst();
 			this.session.brushShade = PaletteShade.of(first.mapColor(), MapColor.Brightness.NORMAL, first.selectedBlock());
 		}
-		this.session.statusMessage = Component.translatable("screen.mapart_in_game.palette.status_version", this.session.targetVersion.id());
+		this.session.statusMessage = Component.translatable("screen.mapartincluded.palette.status_version", this.session.targetVersion.id());
 		rebuildConversion();
 	}
 
@@ -288,7 +288,7 @@ public final class EditorSessionController {
 		this.session.editLayer.clearAll();
 		this.session.showPalettePreview = false;
 		rebuildConversion();
-		this.session.statusMessage = Component.translatable("screen.mapart_in_game.editor.status_loaded", this.session.sourceName);
+		this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_loaded", this.session.sourceName);
 	}
 
 	public void applyImportedSchematic(LitematicImporter.ImportedLitematic imported, Path file) {
@@ -316,7 +316,7 @@ public final class EditorSessionController {
 		this.session.finalResult = imported.conversionResult();
 		this.session.showPalettePreview = false;
 		rebuildVoxelGrid();
-		this.session.statusMessage = Component.translatable("screen.mapart_in_game.editor.status_loaded", this.session.sourceName);
+		this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_loaded", this.session.sourceName);
 	}
 
 	public String defaultAutoExportStem() {
@@ -342,7 +342,7 @@ public final class EditorSessionController {
 		}
 		this.session.exportFileName = cleaned;
 		this.session.customExportName = isCustom;
-		this.session.statusMessage = Component.translatable("screen.mapart_in_game.editor.status_filename_applied", cleaned);
+		this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_filename_applied", cleaned);
 		return cleaned;
 	}
 

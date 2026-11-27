@@ -18,7 +18,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
 /**
- * Client-only entrypoint for MapArt In-Game (keybindings, client commands, UI screens).
+ * Client-only entrypoint for MapArtIncluded (keybindings, client commands, UI screens).
  */
 public class MapArtInGameClient implements ClientModInitializer {
 	public static final KeyMapping.Category KEY_CATEGORY =
@@ -33,9 +33,9 @@ public class MapArtInGameClient implements ClientModInitializer {
 		SlateTheme.apply(clientConfig.uiTheme());
 
 		openEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.mapart_in_game.open_editor",
+			"key.mapartincluded.open_editor",
 			InputConstants.Type.KEYBOARD,
-			InputConstants.KEY_M,
+			InputConstants.KEY_V,
 			KEY_CATEGORY
 		));
 
@@ -55,7 +55,7 @@ public class MapArtInGameClient implements ClientModInitializer {
 				}))
 		);
 
-		MapArtInGameMod.LOGGER.info("Initialized MapArt In-Game client");
+		MapArtInGameMod.LOGGER.info("Initialized MapArtIncluded client");
 	}
 
 	private static void openEditor(Minecraft client) {
@@ -63,7 +63,7 @@ public class MapArtInGameClient implements ClientModInitializer {
 	}
 
 	/**
-	 * Applies {@code theme} immediately and persists it to {@code config/mapart_in_game.json}.
+	 * Applies {@code theme} immediately and persists it to {@code config/mapartincluded.json}.
 	 */
 	public static void applyAndSaveTheme(UiTheme theme) {
 		SlateTheme.apply(theme);

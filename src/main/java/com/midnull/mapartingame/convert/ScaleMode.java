@@ -19,7 +19,7 @@ public enum ScaleMode {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapart_in_game.editor.scale." + this.id;
+		return "screen.mapartincluded.editor.scale." + this.id;
 	}
 
 	public ScaleMode next() {

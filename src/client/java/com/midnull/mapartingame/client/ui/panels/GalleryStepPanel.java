@@ -39,7 +39,7 @@ public final class GalleryStepPanel implements EditorStepPanel {
 			y,
 			tabW,
 			18,
-			Component.translatable("screen.mapart_in_game.gallery.tab_images"),
+			Component.translatable("screen.mapartincluded.gallery.tab_images"),
 			button -> {
 				session.galleryTab = GalleryTab.IMAGES;
 				host.rebuildWidgets();
@@ -51,7 +51,7 @@ public final class GalleryStepPanel implements EditorStepPanel {
 			y,
 			tabW,
 			18,
-			Component.translatable("screen.mapart_in_game.gallery.tab_schematics"),
+			Component.translatable("screen.mapartincluded.gallery.tab_schematics"),
 			button -> {
 				session.galleryTab = GalleryTab.SCHEMATICS;
 				host.rebuildWidgets();
@@ -63,7 +63,7 @@ public final class GalleryStepPanel implements EditorStepPanel {
 			y,
 			56,
 			18,
-			Component.translatable("screen.mapart_in_game.editor.open_folder"),
+			Component.translatable("screen.mapartincluded.editor.open_folder"),
 			button -> host.openActiveGalleryFolder()
 		));
 
@@ -73,7 +73,7 @@ public final class GalleryStepPanel implements EditorStepPanel {
 			y + 22,
 			w,
 			18,
-			Component.translatable("screen.mapart_in_game.search_hint"),
+			Component.translatable("screen.mapartincluded.search_hint"),
 			true
 		);
 		searchBox.setValue(session.gallerySearchQuery);

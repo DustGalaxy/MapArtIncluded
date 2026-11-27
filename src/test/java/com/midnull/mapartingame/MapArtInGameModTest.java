@@ -18,8 +18,8 @@ class MapArtInGameModTest {
 	@Test
 	void idUsesModNamespace() {
 		Identifier id = MapArtInGameMod.id("general");
-		assertEquals("mapart_in_game", id.getNamespace());
+		assertEquals("mapartincluded", id.getNamespace());
 		assertEquals("general", id.getPath());
-		assertEquals("mapart_in_game:general", id.toString());
+		assertEquals("mapartincluded:general", id.toString());
 	}
 }

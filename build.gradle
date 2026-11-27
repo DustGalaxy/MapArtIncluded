@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"mapart_in_game" {
+		"mapartincluded" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

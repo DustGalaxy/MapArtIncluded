@@ -18,7 +18,7 @@ public enum SupportMode {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapart_in_game.editor.support_mode." + this.id;
+		return "screen.mapartincluded.editor.support_mode." + this.id;
 	}
 
 	public SupportMode next() {

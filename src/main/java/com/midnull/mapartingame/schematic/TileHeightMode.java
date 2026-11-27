@@ -18,7 +18,7 @@ public enum TileHeightMode {
 	}
 
 	public String translationKey() {
-		return "screen.mapart_in_game.export.tile_height." + this.id;
+		return "screen.mapartincluded.export.tile_height." + this.id;
 	}
 
 	public TileHeightMode next() {

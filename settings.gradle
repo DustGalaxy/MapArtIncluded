@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'mapart_in_game'
+rootProject.name = 'mapartincluded'

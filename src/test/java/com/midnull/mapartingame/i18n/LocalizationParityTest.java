@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 class LocalizationParityTest {
 	@Test
 	void englishAndRussianLangFilesHaveIdenticalNonEmptyKeySets() throws IOException {
-		JsonObject en = loadLang("assets/mapart_in_game/lang/en_us.json");
-		JsonObject ru = loadLang("assets/mapart_in_game/lang/ru_ru.json");
+		JsonObject en = loadLang("assets/mapartincluded/lang/en_us.json");
+		JsonObject ru = loadLang("assets/mapartincluded/lang/ru_ru.json");
 
 		Set<String> enKeys = new TreeSet<>(en.keySet());
 		Set<String> ruKeys = new TreeSet<>(ru.keySet());
