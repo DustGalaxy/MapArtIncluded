@@ -7,7 +7,11 @@
 	"authors": [
 		"Midnull"
 	],
-	"contact": {},
+	"contact": {
+		"homepage": "https://github.com/DustGalaxy/MapArtIncluded",
+		"sources": "https://github.com/DustGalaxy/MapArtIncluded",
+		"issues": "https://github.com/DustGalaxy/MapArtIncluded/issues"
+	},
 	"license": "MIT",
 	"icon": "assets/mapart_in_game/icon.png",
 	"environment": "client",
