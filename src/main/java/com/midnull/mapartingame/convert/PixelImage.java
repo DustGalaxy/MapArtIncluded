@@ -1,0 +1,105 @@
+package com.midnull.mapartingame.convert;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Objects;
+import javax.imageio.ImageIO;
+
+/**
+ * Immutable opaque ARGB raster image decoupled from AWT/OpenGL contexts.
+ */
+public final class PixelImage {
+	private final int width;
+	private final int height;
+	private final int[] argb;
+
+	public PixelImage(int width, int height, int[] argb) {
+		if (width <= 0 || height <= 0) {
+			throw new IllegalArgumentException("Image dimensions must be positive: " + width + "x" + height);
+		}
+		Objects.requireNonNull(argb, "argb");
+		if (argb.length != width * height) {
+			throw new IllegalArgumentException("Expected " + (width * height) + " pixels, got " + argb.length);
+		}
+		this.width = width;
+		this.height = height;
+		this.argb = argb.clone();
+	}
+
+	public static PixelImage load(Path path) throws IOException {
+		Objects.requireNonNull(path, "path");
+		try (InputStream stream = Files.newInputStream(path)) {
+			return fromBufferedImage(ImageIO.read(stream));
+		}
+	}
+
+	public static PixelImage fromBufferedImage(BufferedImage image) throws IOException {
+		if (image == null) {
+			throw new IOException("Unsupported or unreadable image format");
+		}
+		int w = image.getWidth();
+		int h = image.getHeight();
+		int[] raw = image.getRGB(0, 0, w, h, null, 0, w);
+		// Composite transparent pixels over white so PNG icons/logos remain clean on maps.
+		for (int i = 0; i < raw.length; i++) {
+			raw[i] = compositeOverWhite(raw[i]);
+		}
+		return new PixelImage(w, h, raw);
+	}
+
+	/**
+	 * Generates a deterministic colorful test pattern when no user image is loaded yet.
+	 */
+	public static PixelImage createSampleGradient(int width, int height) {
+		int[] pixels = new int[width * height];
+		for (int y = 0; y < height; y++) {
+			float ny = height <= 1 ? 0.0f : (float) y / (height - 1);
+			for (int x = 0; x < width; x++) {
+				float nx = width <= 1 ? 0.0f : (float) x / (width - 1);
+				int r = Math.round(nx * 255.0f);
+				int g = Math.round(ny * 255.0f);
+				int b = Math.round((1.0f - nx * 0.65f) * 230.0f);
+				pixels[y * width + x] = 0xFF000000 | (r << 16) | (g << 8) | b;
+			}
+		}
+		return new PixelImage(width, height, pixels);
+	}
+
+	public int width() {
+		return this.width;
+	}
+
+	public int height() {
+		return this.height;
+	}
+
+	public int getPixel(int x, int y) {
+		return this.argb[y * this.width + x];
+	}
+
+	public int[] copyPixels() {
+		return Arrays.copyOf(this.argb, this.argb.length);
+	}
+
+	private static int compositeOverWhite(int argb) {
+		int a = (argb >>> 24) & 0xFF;
+		if (a == 255) {
+			return argb;
+		}
+		if (a == 0) {
+			return 0xFFFFFFFF;
+		}
+		int r = (argb >>> 16) & 0xFF;
+		int g = (argb >>> 8) & 0xFF;
+		int b = argb & 0xFF;
+		int invA = 255 - a;
+		int outR = (r * a + 255 * invA) / 255;
+		int outG = (g * a + 255 * invA) / 255;
+		int outB = (b * a + 255 * invA) / 255;
+		return 0xFF000000 | (outR << 16) | (outG << 8) | outB;
+	}
+}
