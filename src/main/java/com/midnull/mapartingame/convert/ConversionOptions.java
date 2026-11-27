@@ -23,7 +23,8 @@ public record ConversionOptions(
 	double brightness,
 	double contrast,
 	double saturation,
-	boolean denoiseJpeg
+	boolean denoiseJpeg,
+	boolean flattenSolidRuns
 ) {
 	public ConversionOptions {
 		if (mapsWide <= 0 || mapsHigh <= 0) {
@@ -64,6 +65,7 @@ public record ConversionOptions(
 		private double contrast = 0.0;
 		private double saturation = 0.0;
 		private boolean denoiseJpeg = false;
+		private boolean flattenSolidRuns = false;
 
 		private Builder(BlockPalette palette) {
 			this.palette = Objects.requireNonNull(palette, "palette");
@@ -138,6 +140,11 @@ public record ConversionOptions(
 			return this;
 		}
 
+		public Builder flattenSolidRuns(boolean flattenSolidRuns) {
+			this.flattenSolidRuns = flattenSolidRuns;
+			return this;
+		}
+
 		public ConversionOptions build() {
 			return new ConversionOptions(
 				this.mapsWide,
@@ -156,7 +163,8 @@ public record ConversionOptions(
 				this.brightness,
 				this.contrast,
 				this.saturation,
-				this.denoiseJpeg
+				this.denoiseJpeg,
+				this.flattenSolidRuns
 			);
 		}
 	}

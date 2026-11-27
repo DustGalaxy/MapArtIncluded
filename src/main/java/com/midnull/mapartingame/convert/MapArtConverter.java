@@ -128,7 +128,49 @@ public final class MapArtConverter {
 			};
 		}
 
+		if (options.staircaseMode() && options.flattenSolidRuns()) {
+			flattenLongMonotonicRuns(output, prepared.width(), prepared.height(), 16);
+		}
+
 		return new MapArtConversionResult(options.mapsWide(), options.mapsHigh(), options.staircaseMode(), output);
+	}
+
+	/**
+	 * Converts long contiguous vertical runs (>= minRunLength) of the same non-normal shade
+	 * into NORMAL brightness so solid margins/backgrounds stay flat instead of climbing to world height limits.
+	 */
+	static void flattenLongMonotonicRuns(PaletteShade[] pixels, int width, int height, int minRunLength) {
+		for (int x = 0; x < width; x++) {
+			int runStart = 0;
+			while (runStart < height) {
+				PaletteShade first = pixels[runStart * width + x];
+				if (first.brightness() == net.minecraft.world.level.material.MapColor.Brightness.NORMAL) {
+					runStart++;
+					continue;
+				}
+				int runEnd = runStart + 1;
+				while (runEnd < height) {
+					PaletteShade next = pixels[runEnd * width + x];
+					if (next.mapColor() != first.mapColor()
+						|| next.brightness() != first.brightness()
+						|| next.block() != first.block()) {
+						break;
+					}
+					runEnd++;
+				}
+				if (runEnd - runStart >= minRunLength) {
+					PaletteShade flat = PaletteShade.of(
+						first.mapColor(),
+						net.minecraft.world.level.material.MapColor.Brightness.NORMAL,
+						first.block()
+					);
+					for (int z = runStart; z < runEnd; z++) {
+						pixels[z * width + x] = flat;
+					}
+				}
+				runStart = runEnd;
+			}
+		}
 	}
 
 	private static PaletteShade[] convertNearest(PixelImage image, List<PaletteShade> shades, ColorMetric metric) {

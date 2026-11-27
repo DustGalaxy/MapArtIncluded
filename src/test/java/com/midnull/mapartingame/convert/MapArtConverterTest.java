@@ -161,6 +161,26 @@ class MapArtConverterTest {
 		}
 	}
 
+	@Test
+	void flattenSolidRunsFlattensLongPureWhiteColumnsToNormalBrightness() {
+		BlockPalette everything = BlockPalettePresets.get(BlockPalettePreset.EVERYTHING);
+		int[] pureWhite = filledArray(64 * 128, 0xFFFFFFFF);
+		PixelImage whiteImg = new PixelImage(64, 128, pureWhite);
+
+		MapArtConversionResult flattened = MapArtConverter.convert(
+			whiteImg,
+			ConversionOptions.builder(everything)
+				.scaleMode(ScaleMode.STRETCH)
+				.staircaseMode(true)
+				.dithering(DitheringAlgorithm.NONE)
+				.flattenSolidRuns(true)
+				.build()
+		);
+
+		assertEquals(MapColor.Brightness.NORMAL, flattened.pixelAt(0, 0).brightness());
+		assertEquals(MapColor.Brightness.NORMAL, flattened.pixelAt(63, 127).brightness());
+	}
+
 	private static int[] filledArray(int length, int value) {
 		int[] arr = new int[length];
 		java.util.Arrays.fill(arr, value);

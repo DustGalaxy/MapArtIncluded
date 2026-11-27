@@ -7,9 +7,9 @@ import java.util.Objects;
  * Pre-quantization pixel filters: brightness/contrast/saturation adjustment and edge-preserving JPEG denoise.
  */
 public final class ImagePreprocessor {
-	private static final int DESPECKLE_CLUSTER_TOLERANCE = 18;
+	private static final int DESPECKLE_CLUSTER_TOLERANCE = 22;
 	private static final int DESPECKLE_OUTLIER_THRESHOLD = 12;
-	private static final int SMOOTH_EDGE_THRESHOLD = 20;
+	private static final int SMOOTH_EDGE_THRESHOLD = 28;
 
 	private ImagePreprocessor() {
 	}
@@ -133,7 +133,7 @@ public final class ImagePreprocessor {
 					}
 				}
 
-				// Replace only truly isolated dots surrounded by a coherent uniform neighborhood.
+				// Replace only truly isolated 1px dots surrounded by a coherent uniform neighborhood (preserves 1px line endpoints).
 				if (matchingCenter == 0 && matchingMedian >= count - 1) {
 					output[y * width + x] = 0xFF000000 | (medR << 16) | (medG << 8) | medB;
 				}

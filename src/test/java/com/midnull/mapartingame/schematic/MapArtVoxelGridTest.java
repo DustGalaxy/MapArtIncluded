@@ -114,4 +114,27 @@ class MapArtVoxelGridTest {
 		assertEquals(128 * 128, grid.materialCounts().get(Blocks.NETHERRACK));
 		assertEquals(2 * 128 * 128, grid.nonAirCount());
 	}
+
+	@Test
+	void maxHeightWrapsLongMonotonicClimbsWithAndWithoutSupports() {
+		PaletteShade[] pixels = new PaletteShade[128 * 256];
+		PaletteShade highWhite = PaletteShade.of(MapColor.SNOW, MapColor.Brightness.HIGH, Blocks.CONCRETE.white());
+		java.util.Arrays.fill(pixels, highWhite);
+
+		MapArtConversionResult tall = new MapArtConversionResult(1, 2, true, pixels);
+
+		MapArtVoxelGrid capped64 = MapArtVoxelGrid.build(
+			tall,
+			new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.DEPENDENT_ONLY, 64)
+		);
+		assertEquals(64, capped64.sizeY());
+		assertEquals(MapColor.Brightness.LOW, capped64.effectiveConversion().pixelAt(0, 63).brightness());
+		assertEquals(MapColor.Brightness.HIGH, capped64.effectiveConversion().pixelAt(0, 62).brightness());
+
+		MapArtVoxelGrid cappedAllSupports = MapArtVoxelGrid.build(
+			tall,
+			new VoxelBuildOptions(true, Blocks.COBBLESTONE, Blocks.COBBLESTONE, SupportMode.ALL_PIXELS, 64)
+		);
+		assertEquals(64, cappedAllSupports.sizeY());
+	}
 }

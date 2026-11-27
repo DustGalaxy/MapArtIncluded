@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.MossyCarpetBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * Builds the 3D block layout (including optional z = 0 noob-line and support blocks) from a MapArtConversionResult.
@@ -28,6 +29,7 @@ public final class MapArtVoxelGrid {
 	private final BlockState[] blocks;
 	private final int nonAirCount;
 	private final Map<Block, Integer> materialCounts;
+	private final MapArtConversionResult effectiveConversion;
 
 	private MapArtVoxelGrid(
 		int sizeX,
@@ -35,7 +37,8 @@ public final class MapArtVoxelGrid {
 		int sizeZ,
 		BlockState[] blocks,
 		int nonAirCount,
-		Map<Block, Integer> materialCounts
+		Map<Block, Integer> materialCounts,
+		MapArtConversionResult effectiveConversion
 	) {
 		this.sizeX = sizeX;
 		this.sizeY = sizeY;
@@ -43,6 +46,7 @@ public final class MapArtVoxelGrid {
 		this.blocks = blocks;
 		this.nonAirCount = nonAirCount;
 		this.materialCounts = materialCounts;
+		this.effectiveConversion = effectiveConversion;
 	}
 
 	public static MapArtVoxelGrid build(MapArtConversionResult conversion) {
@@ -72,6 +76,7 @@ public final class MapArtVoxelGrid {
 		BlockState noobState = prepareBlockState(options.noobLineBlock());
 		BlockState supportState = prepareBlockState(options.supportBlock());
 		boolean supportAll = options.supportMode() == SupportMode.ALL_PIXELS;
+		int maxHeight = options.maxHeight() > 0 ? Math.max(2, options.maxHeight()) : 0;
 
 		for (int x = 0; x < sizeX; x++) {
 			int colMinY = Integer.MAX_VALUE;
@@ -96,16 +101,36 @@ public final class MapArtVoxelGrid {
 				};
 				int prevY = z > 0 ? relY[x][z - 1] : 0;
 				int y = prevY + delta;
-				relY[x][z] = y;
 
 				Block pixelBlock = shade.block();
 				BlockState pixelState = prepareBlockState(pixelBlock);
 				pixelStates[x][z] = pixelState;
-				needSupport[x][z] = !pixelState.isAir() && (supportAll || needsSupport(pixelBlock));
+				boolean requiresSupport = !pixelState.isAir() && (supportAll || needsSupport(pixelBlock));
+				needSupport[x][z] = requiresSupport;
 
-				int lowestRequired = needSupport[x][z] ? y - 1 : y;
-				colMinY = Math.min(colMinY, lowestRequired);
-				colMaxY = Math.max(colMaxY, y);
+				int lowestRequired = requiresSupport ? y - 1 : y;
+				if (colMinY == Integer.MAX_VALUE) {
+					colMinY = lowestRequired;
+					colMaxY = y;
+				} else {
+					int nextMin = Math.min(colMinY, lowestRequired);
+					int nextMax = Math.max(colMaxY, y);
+					if (maxHeight > 0 && (nextMax - nextMin + 1) > maxHeight) {
+						// Wrap monotonic climbs/descents back into the bounded column window so sizeY <= maxHeight.
+						if (delta > 0) {
+							y = colMinY + (requiresSupport ? 1 : 0);
+						} else if (delta < 0) {
+							y = colMaxY;
+						}
+						lowestRequired = requiresSupport ? y - 1 : y;
+						colMinY = Math.min(colMinY, lowestRequired);
+						colMaxY = Math.max(colMaxY, y);
+					} else {
+						colMinY = nextMin;
+						colMaxY = nextMax;
+					}
+				}
+				relY[x][z] = y;
 			}
 
 			if (colMinY == Integer.MAX_VALUE) {
@@ -155,7 +180,39 @@ public final class MapArtVoxelGrid {
 			)
 			.forEach(entry -> sortedCounts.put(entry.getKey(), entry.getValue()));
 
-		return new MapArtVoxelGrid(sizeX, sizeY, sizeZ, grid, placed, Collections.unmodifiableMap(sortedCounts));
+		// Recompute actual map brightness from placed relY steps so height-wrap seams are shown honestly in preview.
+		PaletteShade[] effectiveShades = new PaletteShade[width * mapHeight];
+		boolean anyShadeChanged = false;
+		for (int x = 0; x < width; x++) {
+			for (int mapZ = 0; mapZ < mapHeight; mapZ++) {
+				int z = mapZ + zOffset;
+				PaletteShade original = conversion.pixelAt(x, mapZ);
+				MapColor.Brightness actualBrightness;
+				if (z == 0) {
+					actualBrightness = original.brightness();
+				} else {
+					int actualDelta = relY[x][z] - relY[x][z - 1];
+					if (actualDelta > 0) {
+						actualBrightness = MapColor.Brightness.HIGH;
+					} else if (actualDelta < 0) {
+						actualBrightness = MapColor.Brightness.LOW;
+					} else {
+						actualBrightness = MapColor.Brightness.NORMAL;
+					}
+				}
+				if (actualBrightness == original.brightness()) {
+					effectiveShades[mapZ * width + x] = original;
+				} else {
+					anyShadeChanged = true;
+					effectiveShades[mapZ * width + x] = PaletteShade.of(original.mapColor(), actualBrightness, original.block());
+				}
+			}
+		}
+		MapArtConversionResult effective = anyShadeChanged
+			? new MapArtConversionResult(conversion.mapsWide(), conversion.mapsHigh(), conversion.staircaseMode(), effectiveShades)
+			: conversion;
+
+		return new MapArtVoxelGrid(sizeX, sizeY, sizeZ, grid, placed, Collections.unmodifiableMap(sortedCounts), effective);
 	}
 
 	public static int litematicIndex(int x, int y, int z, int sizeX, int sizeZ) {
@@ -188,6 +245,13 @@ public final class MapArtVoxelGrid {
 	 */
 	public Map<Block, Integer> materialCounts() {
 		return this.materialCounts;
+	}
+
+	/**
+	 * Conversion result reflecting the actual vertical height deltas placed in this grid (including wrap seams).
+	 */
+	public MapArtConversionResult effectiveConversion() {
+		return this.effectiveConversion;
 	}
 
 	public BlockState getBlockState(int x, int y, int z) {
