@@ -108,11 +108,11 @@
 - [x] Unit-тесты для `CIEDE2000`, JPEG-денойза, новых алгоритмов дизеринга, Auto-Trim, Zoom/Pan и Undo/Redo.
 
 ### Фаза B — Динамический каталог блоков, опоры и универсальный I/O (`.litematic` / `.nbt` / `.png`)
-- [ ] Создать `BlockCatalog` на базе `BuiltInRegistries.BLOCK`: фильтрация не-строительных/опасных блоков, поиск по имени/ID и **ранжирование похожих блоков по $\Delta E$**.
-- [ ] Расширить `MapArtVoxelGrid`: выбор материала опоры и `noob-line`, режим «только под зависимые / под все пиксели», опция отключения `noob-line`, расчёт полного списка материалов (с опорами).
-- [ ] Реализовать `LitematicImporter`: чтение любого `.litematic`, декодирование `BlockStates` + `BlockStatePalette` (`"Name"` / `"Properties"`), реконструкция `PixelImage` и `BlockPalette` + чтение необязательного тега исходника.
-- [ ] Реализовать `VanillaStructureExporter` (`.nbt`) и `PngMapExporter` (`.png`).
-- [ ] Unit-тесты на круглую запись-чтение `LitematicExporter` → `LitematicImporter`, экспорт `.nbt` и `.png`, каталог блоков и расчёт опор/материалов.
+- [x] Создать `BlockCatalog` на базе `BuiltInRegistries.BLOCK`: фильтрация не-строительных/опасных блоков, поиск по имени/ID и **ранжирование похожих блоков по $\Delta E$**.
+- [x] Расширить `MapArtVoxelGrid`: выбор материала опоры и `noob-line`, режим «только под зависимые / под все пиксели», опция отключения `noob-line`, расчёт полного списка материалов (с опорами).
+- [x] Реализовать `LitematicImporter`: чтение любого `.litematic`, декодирование `BlockStates` + `BlockStatePalette` (`"Name"` / `"Properties"`), реконструкция `PixelImage` и `BlockPalette` + чтение необязательного тега исходника.
+- [x] Реализовать `VanillaStructureExporter` (`.nbt`) и `PngMapExporter` (`.png`).
+- [x] Unit-тесты на круглую запись-чтение `LitematicExporter` → `LitematicImporter`, экспорт `.nbt` и `.png`, каталог блоков и расчёт опор/материалов.
 
 ### Фаза C — Базовый UI-фреймворк (`Modern Dark Slate` + `Step-Bar`)
 - [ ] Реализовать тему и кастомные виджеты (`SlateButton` с иконками, `SlateSlider`, `SlateScrollList`, `StepBarWidget` 1..5, `SearchEditBox`, корректное усечение текста `...`).

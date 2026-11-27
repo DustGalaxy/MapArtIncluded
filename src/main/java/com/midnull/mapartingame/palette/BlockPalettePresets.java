@@ -31,7 +31,25 @@ public final class BlockPalettePresets {
 			case WOOL -> buildFromBlocks(preset, Blocks.WOOL.asList());
 			case TERRACOTTA -> buildTerracottaPalette();
 			case CARPETS -> buildCarpetsPalette();
+			case SURVIVAL_SAFE -> buildSurvivalSafePalette();
 		};
+	}
+
+	private static BlockPalette buildSurvivalSafePalette() {
+		BlockPalette everything = get(BlockPalettePreset.EVERYTHING);
+		List<BlockPaletteEntry> entries = new ArrayList<>();
+		for (BlockPaletteEntry entry : everything.getEntries()) {
+			if (entry.mapColor() == MapColor.WATER) {
+				continue;
+			}
+			List<Block> safeCandidates = entry.availableBlocks().stream()
+				.filter(BlockCatalog::isSurvivalSafe)
+				.toList();
+			if (!safeCandidates.isEmpty()) {
+				entries.add(new BlockPaletteEntry(entry.mapColor(), safeCandidates.getFirst(), safeCandidates));
+			}
+		}
+		return new BlockPalette(BlockPalettePreset.SURVIVAL_SAFE, entries);
 	}
 
 	private static BlockPalette buildTerracottaPalette() {

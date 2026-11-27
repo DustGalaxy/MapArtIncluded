@@ -25,6 +25,7 @@ public final class LitematicExporter {
 	public static final int LITEMATIC_VERSION = 6;
 	public static final int LITEMATIC_SUB_VERSION = 1;
 	public static final String DEFAULT_REGION_NAME = "MapArt";
+	public static final String SOURCE_IMAGE_METADATA_KEY = "MapArtSourceImage";
 
 	private LitematicExporter() {
 	}
@@ -35,16 +36,41 @@ public final class LitematicExporter {
 		String schematicName,
 		String author
 	) throws IOException {
+		return export(conversion, VoxelBuildOptions.defaults(), outputFile, schematicName, author, null);
+	}
+
+	public static Path export(
+		MapArtConversionResult conversion,
+		VoxelBuildOptions voxelOptions,
+		Path outputFile,
+		String schematicName,
+		String author,
+		String sourceImageName
+	) throws IOException {
 		Objects.requireNonNull(conversion, "conversion");
+		Objects.requireNonNull(voxelOptions, "voxelOptions");
 		Objects.requireNonNull(outputFile, "outputFile");
-		MapArtVoxelGrid grid = MapArtVoxelGrid.build(conversion);
+		MapArtVoxelGrid grid = MapArtVoxelGrid.build(conversion, voxelOptions);
 		String description = String.format(
 			"MapArt %dx%d maps (%s)",
 			conversion.mapsWide(),
 			conversion.mapsHigh(),
 			conversion.staircaseMode() ? "Staircase 3D" : "Flat 2D"
 		);
-		CompoundTag root = toNbt(grid, schematicName, author, description);
+		return exportGrid(grid, outputFile, schematicName, author, description, sourceImageName);
+	}
+
+	public static Path exportGrid(
+		MapArtVoxelGrid grid,
+		Path outputFile,
+		String schematicName,
+		String author,
+		String description,
+		String sourceImageName
+	) throws IOException {
+		Objects.requireNonNull(grid, "grid");
+		Objects.requireNonNull(outputFile, "outputFile");
+		CompoundTag root = toNbt(grid, schematicName, author, description, sourceImageName);
 		Path parent = outputFile.getParent();
 		if (parent != null) {
 			Files.createDirectories(parent);
@@ -58,6 +84,16 @@ public final class LitematicExporter {
 		String schematicName,
 		String author,
 		String description
+	) {
+		return toNbt(grid, schematicName, author, description, null);
+	}
+
+	public static CompoundTag toNbt(
+		MapArtVoxelGrid grid,
+		String schematicName,
+		String author,
+		String description,
+		String sourceImageName
 	) {
 		Objects.requireNonNull(grid, "grid");
 		String safeName = (schematicName == null || schematicName.isBlank()) ? "MapArt" : schematicName;
@@ -122,6 +158,9 @@ public final class LitematicExporter {
 		metadataTag.putInt("TotalBlocks", grid.nonAirCount());
 		metadataTag.putInt("TotalVolume", volume);
 		metadataTag.put("EnclosingSize", vec3i(grid.sizeX(), grid.sizeY(), grid.sizeZ()));
+		if (sourceImageName != null && !sourceImageName.isBlank()) {
+			metadataTag.putString(SOURCE_IMAGE_METADATA_KEY, sourceImageName);
+		}
 
 		CompoundTag root = new CompoundTag();
 		root.putInt("MinecraftDataVersion", SharedConstants.getCurrentVersion().dataVersion().version());

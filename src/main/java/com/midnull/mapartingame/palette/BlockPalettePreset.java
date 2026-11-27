@@ -8,7 +8,8 @@ public enum BlockPalettePreset {
 	CONCRETE("concrete"),
 	WOOL("wool"),
 	TERRACOTTA("terracotta"),
-	CARPETS("carpets");
+	CARPETS("carpets"),
+	SURVIVAL_SAFE("survival_safe");
 
 	private final String id;
 

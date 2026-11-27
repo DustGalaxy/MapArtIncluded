@@ -52,6 +52,16 @@ class BlockPaletteTest {
 	}
 
 	@Test
+	void survivalSafePresetExcludesFallingAndLiquidBlocks() {
+		BlockPalette safe = BlockPalettePresets.get(BlockPalettePreset.SURVIVAL_SAFE);
+		assertFalse(safe.supportsColor(MapColor.WATER));
+		assertTrue(safe.size() >= 55);
+		for (BlockPaletteEntry entry : safe.getEntries()) {
+			assertTrue(BlockCatalog.isSurvivalSafe(entry.selectedBlock()));
+		}
+	}
+
+	@Test
 	void materialPresetsHaveExpectedSizesAndBlocks() {
 		BlockPalette concrete = BlockPalettePresets.get(BlockPalettePreset.CONCRETE);
 		assertEquals(16, concrete.size());
@@ -80,6 +90,13 @@ class BlockPaletteTest {
 
 		assertEquals(Blocks.CONCRETE.white(), everything.getBlock(MapColor.SNOW).orElseThrow());
 		assertEquals(Blocks.SNOW_BLOCK, customized.getBlock(MapColor.SNOW).orElseThrow());
+
+		// Also accepts blocks from BlockCatalog with the same MapColor even if not in default list.
+		BlockPalette withPowderSnow = everything.withSelectedBlock(MapColor.SNOW, Blocks.POWDER_SNOW);
+		assertEquals(Blocks.POWDER_SNOW, withPowderSnow.getBlock(MapColor.SNOW).orElseThrow());
+
+		BlockPalette withoutSnow = everything.withoutColor(MapColor.SNOW);
+		assertFalse(withoutSnow.supportsColor(MapColor.SNOW));
 
 		assertThrows(
 			IllegalArgumentException.class,

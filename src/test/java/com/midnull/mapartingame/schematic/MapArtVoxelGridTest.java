@@ -94,4 +94,24 @@ class MapArtVoxelGridTest {
 
 		assertTrue(grid.getBlockState(0, 0, 1).getValue(BlockStateProperties.PERSISTENT));
 	}
+
+	@Test
+	void supportAllPixelsAndOptionalNoobLineUpdateDimensionsAndMaterials() {
+		PaletteShade[] pixels = new PaletteShade[128 * 128];
+		PaletteShade white = PaletteShade.of(MapColor.SNOW, MapColor.Brightness.NORMAL, Blocks.CONCRETE.white());
+		java.util.Arrays.fill(pixels, white);
+
+		MapArtConversionResult conversion = new MapArtConversionResult(1, 1, false, pixels);
+		VoxelBuildOptions options = new VoxelBuildOptions(false, Blocks.STONE, Blocks.NETHERRACK, SupportMode.ALL_PIXELS);
+		MapArtVoxelGrid grid = MapArtVoxelGrid.build(conversion, options);
+
+		assertEquals(128, grid.sizeX());
+		assertEquals(2, grid.sizeY());
+		assertEquals(128, grid.sizeZ());
+		assertEquals(Blocks.NETHERRACK.defaultBlockState(), grid.getBlockState(0, 0, 0));
+		assertEquals(Blocks.CONCRETE.white().defaultBlockState(), grid.getBlockState(0, 1, 0));
+		assertEquals(128 * 128, grid.materialCounts().get(Blocks.CONCRETE.white()));
+		assertEquals(128 * 128, grid.materialCounts().get(Blocks.NETHERRACK));
+		assertEquals(2 * 128 * 128, grid.nonAirCount());
+	}
 }

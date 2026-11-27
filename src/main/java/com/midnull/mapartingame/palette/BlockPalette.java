@@ -1,5 +1,6 @@
 package com.midnull.mapartingame.palette;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 
@@ -80,16 +82,49 @@ public final class BlockPalette {
 
 	/**
 	 * Returns a new BlockPalette with a different block selected for the given MapColor.
+	 * Accepts any block whose defaultMapColor matches, adding it to candidates if needed.
 	 */
 	public BlockPalette withSelectedBlock(MapColor mapColor, Block block) {
 		Objects.requireNonNull(mapColor, "mapColor");
 		Objects.requireNonNull(block, "block");
+		if (block.defaultMapColor() != mapColor) {
+			throw new IllegalArgumentException(
+				"Block " + block + " has MapColor " + block.defaultMapColor().id + ", expected " + mapColor.id
+			);
+		}
 		BlockPaletteEntry existing = this.entriesByColorId.get(mapColor.id);
+		Map<Integer, BlockPaletteEntry> updated = new LinkedHashMap<>(this.entriesByColorId);
 		if (existing == null) {
-			throw new IllegalArgumentException("MapColor " + mapColor.id + " is not present in preset " + this.preset);
+			updated.put(mapColor.id, new BlockPaletteEntry(mapColor, block, List.of(block)));
+		} else if (existing.availableBlocks().contains(block)) {
+			updated.put(mapColor.id, existing.withSelectedBlock(block));
+		} else {
+			List<Block> expanded = new ArrayList<>(existing.availableBlocks().size() + 1);
+			expanded.add(block);
+			expanded.addAll(existing.availableBlocks());
+			updated.put(mapColor.id, new BlockPaletteEntry(mapColor, block, expanded));
+		}
+		return new BlockPalette(this.preset, updated.values());
+	}
+
+	/**
+	 * Returns a new BlockPalette without the given MapColor entry.
+	 */
+	public BlockPalette withoutColor(MapColor mapColor) {
+		if (mapColor == null || !this.entriesByColorId.containsKey(mapColor.id)) {
+			return this;
 		}
 		Map<Integer, BlockPaletteEntry> updated = new LinkedHashMap<>(this.entriesByColorId);
-		updated.put(mapColor.id, existing.withSelectedBlock(block));
+		updated.remove(mapColor.id);
 		return new BlockPalette(this.preset, updated.values());
+	}
+
+	/**
+	 * Returns a new BlockPalette keeping only entries matching the predicate.
+	 */
+	public BlockPalette filtered(Predicate<BlockPaletteEntry> predicate) {
+		Objects.requireNonNull(predicate, "predicate");
+		List<BlockPaletteEntry> kept = this.orderedEntries.stream().filter(predicate).toList();
+		return new BlockPalette(this.preset, kept);
 	}
 }

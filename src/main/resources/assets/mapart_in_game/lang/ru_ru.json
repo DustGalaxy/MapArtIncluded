@@ -6,6 +6,7 @@
 	"palette.mapart_in_game.preset.wool": "Шерсть",
 	"palette.mapart_in_game.preset.terracotta": "Терракота",
 	"palette.mapart_in_game.preset.carpets": "Ковры",
+	"palette.mapart_in_game.preset.survival_safe": "Для выживания",
 	"screen.mapart_in_game.editor.title": "Редактор MapArt (.litematic)",
 	"screen.mapart_in_game.editor.mode_staircase": "Режим: Лесенка (3D)",
 	"screen.mapart_in_game.editor.mode_flat": "Режим: Плоский (2D)",
