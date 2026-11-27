@@ -1,0 +1,161 @@
+package com.midnull.mapartingame.schematic;
+
+import com.midnull.mapartingame.convert.MapArtConversionResult;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
+
+/**
+ * Exports a MapArtConversionResult (or MapArtVoxelGrid) as a Litematica .litematic schematic file.
+ */
+public final class LitematicExporter {
+	public static final int LITEMATIC_VERSION = 6;
+	public static final int LITEMATIC_SUB_VERSION = 1;
+	public static final String DEFAULT_REGION_NAME = "MapArt";
+
+	private LitematicExporter() {
+	}
+
+	public static Path export(
+		MapArtConversionResult conversion,
+		Path outputFile,
+		String schematicName,
+		String author
+	) throws IOException {
+		Objects.requireNonNull(conversion, "conversion");
+		Objects.requireNonNull(outputFile, "outputFile");
+		MapArtVoxelGrid grid = MapArtVoxelGrid.build(conversion);
+		String description = String.format(
+			"MapArt %dx%d maps (%s)",
+			conversion.mapsWide(),
+			conversion.mapsHigh(),
+			conversion.staircaseMode() ? "Staircase 3D" : "Flat 2D"
+		);
+		CompoundTag root = toNbt(grid, schematicName, author, description);
+		Path parent = outputFile.getParent();
+		if (parent != null) {
+			Files.createDirectories(parent);
+		}
+		NbtIo.writeCompressed(root, outputFile);
+		return outputFile;
+	}
+
+	public static CompoundTag toNbt(
+		MapArtVoxelGrid grid,
+		String schematicName,
+		String author,
+		String description
+	) {
+		Objects.requireNonNull(grid, "grid");
+		String safeName = (schematicName == null || schematicName.isBlank()) ? "MapArt" : schematicName;
+		String safeAuthor = (author == null || author.isBlank()) ? "MapArt In-Game" : author;
+		String safeDescription = description == null ? "" : description;
+
+		List<BlockState> palette = new ArrayList<>();
+		Map<BlockState, Integer> paletteIndices = new LinkedHashMap<>();
+		BlockState air = Blocks.AIR.defaultBlockState();
+		palette.add(air);
+		paletteIndices.put(air, 0);
+
+		int volume = grid.volume();
+		int[] rawIndices = new int[volume];
+		for (int y = 0; y < grid.sizeY(); y++) {
+			for (int z = 0; z < grid.sizeZ(); z++) {
+				for (int x = 0; x < grid.sizeX(); x++) {
+					BlockState state = grid.getBlockState(x, y, z);
+					int paletteIndex = paletteIndices.computeIfAbsent(state, key -> {
+						int nextId = palette.size();
+						palette.add(key);
+						return nextId;
+					});
+					int idx = MapArtVoxelGrid.litematicIndex(x, y, z, grid.sizeX(), grid.sizeZ());
+					rawIndices[idx] = paletteIndex;
+				}
+			}
+		}
+
+		int bitsPerEntry = LitematicBitArray.bitsForPaletteSize(palette.size());
+		LitematicBitArray bitArray = new LitematicBitArray(bitsPerEntry, volume);
+		for (int i = 0; i < volume; i++) {
+			bitArray.set(i, rawIndices[i]);
+		}
+
+		ListTag paletteTag = new ListTag();
+		for (BlockState state : palette) {
+			paletteTag.add(writeLitematicBlockState(state));
+		}
+
+		CompoundTag regionTag = new CompoundTag();
+		regionTag.put("Position", vec3i(0, 0, 0));
+		regionTag.put("Size", vec3i(grid.sizeX(), grid.sizeY(), grid.sizeZ()));
+		regionTag.put("BlockStatePalette", paletteTag);
+		regionTag.putLongArray("BlockStates", bitArray.toLongArray());
+		regionTag.put("Entities", new ListTag());
+		regionTag.put("TileEntities", new ListTag());
+		regionTag.put("PendingBlockTicks", new ListTag());
+		regionTag.put("PendingFluidTicks", new ListTag());
+
+		CompoundTag regionsTag = new CompoundTag();
+		regionsTag.put(DEFAULT_REGION_NAME, regionTag);
+
+		long now = System.currentTimeMillis();
+		CompoundTag metadataTag = new CompoundTag();
+		metadataTag.putString("Name", safeName);
+		metadataTag.putString("Author", safeAuthor);
+		metadataTag.putString("Description", safeDescription);
+		metadataTag.putLong("TimeCreated", now);
+		metadataTag.putLong("TimeModified", now);
+		metadataTag.putInt("RegionCount", 1);
+		metadataTag.putInt("TotalBlocks", grid.nonAirCount());
+		metadataTag.putInt("TotalVolume", volume);
+		metadataTag.put("EnclosingSize", vec3i(grid.sizeX(), grid.sizeY(), grid.sizeZ()));
+
+		CompoundTag root = new CompoundTag();
+		root.putInt("MinecraftDataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
+		root.putInt("Version", LITEMATIC_VERSION);
+		root.putInt("SubVersion", LITEMATIC_SUB_VERSION);
+		root.put("Metadata", metadataTag);
+		root.put("Regions", regionsTag);
+		return root;
+	}
+
+	public static CompoundTag writeLitematicBlockState(BlockState state) {
+		CompoundTag tag = new CompoundTag();
+		tag.putString("Name", BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+		CompoundTag props = new CompoundTag();
+		state.getValues().forEach(value -> {
+			Property<?> prop = value.property();
+			props.putString(prop.getName(), formatPropertyValue(prop, value.value()));
+		});
+		if (!props.isEmpty()) {
+			tag.put("Properties", props);
+		}
+		return tag;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T extends Comparable<T>> String formatPropertyValue(Property<T> property, Comparable<?> value) {
+		return property.getName((T) value);
+	}
+
+	private static CompoundTag vec3i(int x, int y, int z) {
+		CompoundTag tag = new CompoundTag();
+		tag.putInt("x", x);
+		tag.putInt("y", y);
+		tag.putInt("z", z);
+		return tag;
+	}
+}
