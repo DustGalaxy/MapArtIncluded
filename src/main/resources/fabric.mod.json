@@ -3,7 +3,7 @@
 	"id": "map_art_included",
 	"version": "${version}",
 	"name": "Map Art Included",
-	"description": "In-game MapArt editor and schematic exporter: 5-step wizard, 6 UI themes, CIEDE2000 & dithering, pixel editor, .litematic/.nbt/.png and 1x1 tiled .zip export.",
+	"description": "In-game MapArt editor and schematic exporter: 5-step wizard, 7 UI themes, CIEDE2000 & dithering, pixel editor, .litematic/.nbt/.png and 1x1 tiled .zip export.",
 	"authors": [
 		"Midnull"
 	],

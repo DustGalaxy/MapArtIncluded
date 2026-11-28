@@ -148,14 +148,7 @@ public final class SlateScrollList<T> extends AbstractWidget {
 
 		if (maxScroll > 0) {
 			int trackX = getX() + getWidth() - 6;
-			int trackY = innerY;
-			int trackH = innerH;
-			graphics.fill(trackX, trackY, trackX + 4, trackY + trackH, SlateTheme.SURFACE_BG);
-
-			double visibleRatio = Math.min(1.0, (double) innerH / totalContentHeight());
-			int thumbH = Math.max(16, (int) Math.round(trackH * visibleRatio));
-			int thumbY = trackY + (int) Math.round((this.scrollOffset / maxScroll) * (trackH - thumbH));
-			graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, SlateTheme.ACCENT_BLUE);
+			SlateTheme.drawScrollbar(graphics, trackX, innerY, innerH, this.scrollOffset, maxScroll, (double) innerH / totalContentHeight());
 		}
 	}
 

@@ -6,6 +6,7 @@ import com.midnull.mapartingame.client.ui.EditorSessionState.PickerTarget;
 import com.midnull.mapartingame.client.ui.slate.SearchEditBox;
 import com.midnull.mapartingame.client.ui.slate.SlateButton;
 import com.midnull.mapartingame.client.ui.slate.SlateDropdown;
+import com.midnull.mapartingame.client.ui.slate.SlateIcon;
 import com.midnull.mapartingame.client.ui.slate.SlateScrollList;
 import com.midnull.mapartingame.client.ui.slate.SlateTheme;
 import com.midnull.mapartingame.convert.LabColor;
@@ -198,9 +199,17 @@ public final class PaletteStepPanel implements EditorStepPanel {
 
 		int cbX = x + 4;
 		int cbY = y + (h - 12) / 2;
-		SlateTheme.drawCard(graphics, cbX, cbY, 12, 12, SlateTheme.INPUT_BG, enabled ? SlateTheme.ACCENT_CYAN : SlateTheme.BORDER_SUBTLE);
+		SlateTheme.drawCard(
+			graphics,
+			cbX,
+			cbY,
+			12,
+			12,
+			enabled ? SlateTheme.ACCENT_CYAN : SlateTheme.INPUT_BG,
+			enabled ? SlateTheme.ACCENT_CYAN : SlateTheme.BORDER_SUBTLE
+		);
 		if (enabled) {
-			graphics.fill(cbX + 3, cbY + 3, cbX + 9, cbY + 9, SlateTheme.ACCENT_CYAN);
+			SlateIcon.CHECK.drawCentered(graphics, cbX, cbY, 12, 12, SlateTheme.TEXT_ON_ACCENT);
 		}
 
 		int swatchX = cbX + 16;
@@ -214,9 +223,14 @@ public final class PaletteStepPanel implements EditorStepPanel {
 				graphics.item(stack, labelX, y + (h - 16) / 2);
 				labelX += 18;
 			}
-			int maxW = Math.max(12, x + w - labelX - 14);
+			int maxW = Math.max(12, x + w - labelX - 18);
 			SlateTheme.drawText(graphics, font, SlateTheme.ellipsize(font, block.getName(), maxW), labelX, y + (h - 8) / 2, SlateTheme.TEXT_PRIMARY);
-			SlateTheme.drawText(graphics, font, ">", x + w - 10, y + (h - 8) / 2, SlateTheme.TEXT_MUTED);
+			SlateIcon.CHEVRON_RIGHT.draw(
+				graphics,
+				x + w - 13,
+				y + (h - SlateIcon.ICON_SIZE) / 2,
+				hovered ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_MUTED
+			);
 		} else {
 			int maxW = Math.max(12, x + w - labelX - 6);
 			SlateTheme.drawText(
@@ -356,19 +370,19 @@ public final class PaletteStepPanel implements EditorStepPanel {
 		host.addWidget(new SlateButton(
 			x,
 			y,
-			58,
+			64,
 			18,
 			Component.translatable("screen.map_art_included.nav.back"),
 			b -> {
 				session.pickerTarget = PickerTarget.NONE;
 				host.rebuildWidgets();
 			}
-		));
+		).withUiIcon(SlateIcon.CHEVRON_LEFT));
 
 		host.addWidget(new SlateButton(
-			x + 62,
+			x + 68,
 			y,
-			w - 62,
+			w - 68,
 			18,
 			title,
 			b -> {}

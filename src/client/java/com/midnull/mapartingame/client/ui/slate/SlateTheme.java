@@ -88,9 +88,55 @@ public final class SlateTheme {
 		graphics.text(font, text, centerX - font.width(text) / 2, y, color, TEXT_SHADOW);
 	}
 
+	public static void drawCenteredText(GuiGraphicsExtractor graphics, Font font, Component text, int centerX, int y, int color) {
+		graphics.text(font, text, centerX - font.width(text) / 2, y, color, TEXT_SHADOW);
+	}
+
 	public static void drawCard(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int bgColor, int borderColor) {
 		graphics.fill(x, y, x + width, y + height, bgColor);
 		graphics.outline(x, y, width, height, borderColor);
+	}
+
+	/**
+	 * Draws a primary outer panel with unified INCLUDED top accent hairline.
+	 */
+	public static void drawPanel(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+		drawCard(graphics, x, y, width, height, PANEL_BG, BORDER_SUBTLE);
+		if (width > 4 && height > 4) {
+			graphics.fill(x + 1, y + 1, x + width - 1, y + 2, (ACCENT_CYAN & 0x00FFFFFF) | 0x88000000);
+		}
+	}
+
+	/**
+	 * Draws a split color swatch previewing a {@link UiTheme}'s panel background and primary accent.
+	 */
+	public static void drawThemeSwatch(GuiGraphicsExtractor graphics, int x, int y, int size, UiTheme theme) {
+		int half = Math.max(1, size / 2);
+		graphics.fill(x, y, x + half, y + size, theme.panelBg() | 0xFF000000);
+		graphics.fill(x + half, y, x + size, y + size, theme.accentPrimary() | 0xFF000000);
+		graphics.outline(x, y, size, size, BORDER_HOVER);
+	}
+
+	/**
+	 * Draws a slim 4px themed scrollbar track and thumb.
+	 */
+	public static void drawScrollbar(
+		GuiGraphicsExtractor graphics,
+		int trackX,
+		int trackY,
+		int trackH,
+		double scrollOffset,
+		double maxScroll,
+		double visibleRatio
+	) {
+		if (trackH <= 0 || maxScroll <= 0.0) {
+			return;
+		}
+		graphics.fill(trackX, trackY, trackX + 4, trackY + trackH, SURFACE_BG);
+		int thumbH = Math.min(trackH, Math.max(12, (int) Math.round(trackH * Math.min(1.0, visibleRatio))));
+		double clamped = Math.max(0.0, Math.min(1.0, scrollOffset / maxScroll));
+		int thumbY = trackY + (int) Math.round(clamped * (trackH - thumbH));
+		graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, ACCENT_BLUE);
 	}
 
 	/**

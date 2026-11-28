@@ -21,6 +21,8 @@ public final class SlateButton extends AbstractWidget {
 	private final Consumer<SlateButton> onPress;
 	private ItemStack iconStack = ItemStack.EMPTY;
 	private Integer swatchArgb;
+	private SlateIcon uiIcon;
+	private Integer uiIconTint;
 	private boolean checkerboardIcon;
 	private boolean accent;
 	private boolean selected;
@@ -39,6 +41,16 @@ public final class SlateButton extends AbstractWidget {
 
 	public SlateButton withSwatch(Integer argb) {
 		this.swatchArgb = argb;
+		return this;
+	}
+
+	public SlateButton withUiIcon(SlateIcon uiIcon) {
+		this.uiIcon = uiIcon;
+		return this;
+	}
+
+	public SlateButton withUiIconTint(Integer argb) {
+		this.uiIconTint = argb;
 		return this;
 	}
 
@@ -82,6 +94,10 @@ public final class SlateButton extends AbstractWidget {
 
 	public void setSwatch(Integer argb) {
 		this.swatchArgb = argb;
+	}
+
+	public void setUiIcon(SlateIcon uiIcon) {
+		this.uiIcon = uiIcon;
 	}
 
 	@Override
@@ -131,30 +147,51 @@ public final class SlateButton extends AbstractWidget {
 		}
 
 		Font font = Minecraft.getInstance().font;
-		int leftPad = 6;
+		String fullText = getMessage().getString();
+		if (fullText.isEmpty() && this.uiIcon != null && this.iconStack.isEmpty() && !this.checkerboardIcon && this.swatchArgb == null) {
+			int tint = resolveUiIconTint();
+			this.uiIcon.drawCentered(graphics, getX(), getY(), getWidth(), getHeight(), tint);
+			if (this.customTooltip == null) {
+				setTooltip(null);
+			}
+			return;
+		}
+
+		int leftPad = 4;
 		int iconSize = 0;
 
 		if (!this.iconStack.isEmpty()) {
 			int iconY = getY() + (getHeight() - 16) / 2;
-			graphics.item(this.iconStack, getX() + leftPad, iconY);
+			graphics.item(this.iconStack, getX() + 6, iconY);
+			leftPad = 6;
 			iconSize = 20;
 		} else if (this.checkerboardIcon) {
 			int boxSize = Math.min(12, getHeight() - 6);
 			int boxY = getY() + (getHeight() - boxSize) / 2;
-			SlateTheme.drawCheckerboard(graphics, getX() + leftPad, boxY, boxSize, boxSize, 3);
-			graphics.outline(getX() + leftPad, boxY, boxSize, boxSize, SlateTheme.BORDER_HOVER);
+			SlateTheme.drawCheckerboard(graphics, getX() + 6, boxY, boxSize, boxSize, 3);
+			graphics.outline(getX() + 6, boxY, boxSize, boxSize, SlateTheme.BORDER_HOVER);
+			leftPad = 6;
 			iconSize = boxSize + 5;
 		} else if (this.swatchArgb != null) {
 			int boxSize = Math.min(10, getHeight() - 8);
 			int boxY = getY() + (getHeight() - boxSize) / 2;
-			graphics.fill(getX() + leftPad, boxY, getX() + leftPad + boxSize, boxY + boxSize, this.swatchArgb);
-			graphics.outline(getX() + leftPad, boxY, boxSize, boxSize, SlateTheme.BORDER_HOVER);
+			graphics.fill(getX() + 6, boxY, getX() + 6 + boxSize, boxY + boxSize, this.swatchArgb);
+			graphics.outline(getX() + 6, boxY, boxSize, boxSize, SlateTheme.BORDER_HOVER);
+			leftPad = 6;
 			iconSize = boxSize + 5;
+		} else if (this.uiIcon != null) {
+			int availWithLabel = getWidth() - leftPad * 2 - (SlateIcon.ICON_SIZE + 3);
+			if (availWithLabel < 26 && this.customTooltip != null) {
+				this.uiIcon.drawCentered(graphics, getX(), getY(), getWidth(), getHeight(), resolveUiIconTint());
+				return;
+			}
+			int iconY = getY() + (getHeight() - SlateIcon.ICON_SIZE) / 2;
+			this.uiIcon.draw(graphics, getX() + leftPad, iconY, resolveUiIconTint());
+			iconSize = SlateIcon.ICON_SIZE + 3;
 		}
 
 		int textAreaX = getX() + leftPad + iconSize;
 		int textAreaW = Math.max(8, getWidth() - leftPad * 2 - iconSize);
-		String fullText = getMessage().getString();
 		String label = SlateTheme.ellipsize(font, fullText, textAreaW);
 		int textY = getY() + (getHeight() - font.lineHeight) / 2;
 
@@ -168,6 +205,19 @@ public final class SlateButton extends AbstractWidget {
 			boolean truncated = !label.equals(fullText);
 			setTooltip(truncated ? Tooltip.create(getMessage()) : null);
 		}
+	}
+
+	private int resolveUiIconTint() {
+		if (!this.active) {
+			return SlateTheme.TEXT_DISABLED;
+		}
+		if (this.uiIconTint != null) {
+			return this.uiIconTint;
+		}
+		if (this.selected || this.isHoveredOrFocused()) {
+			return SlateTheme.ACCENT_CYAN;
+		}
+		return SlateTheme.TEXT_PRIMARY;
 	}
 
 	@Override

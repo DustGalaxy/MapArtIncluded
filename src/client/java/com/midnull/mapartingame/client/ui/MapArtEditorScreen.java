@@ -16,6 +16,7 @@ import com.midnull.mapartingame.client.ui.panels.ProcessStepPanel;
 import com.midnull.mapartingame.client.ui.slate.EditorStep;
 import com.midnull.mapartingame.client.ui.slate.SlateButton;
 import com.midnull.mapartingame.client.ui.slate.SlateDropdown;
+import com.midnull.mapartingame.client.ui.slate.SlateIcon;
 import com.midnull.mapartingame.client.ui.slate.SlateTheme;
 import com.midnull.mapartingame.client.ui.slate.StepBarWidget;
 import com.midnull.mapartingame.config.UiTheme;
@@ -62,7 +63,7 @@ import net.minecraft.world.level.material.MapColor;
  * input handling, and {@link EditorSessionController}.
  */
 public class MapArtEditorScreen extends Screen implements EditorPanelHost {
-	private static final int HEADER_THEME_DROPDOWN_W = 122;
+	private static final int HEADER_THEME_DROPDOWN_W = 136;
 	private static final Identifier PREVIEW_TEXTURE_ID = MapArtInGameMod.id("textures/gui/editor_preview.png");
 	private static final Identifier BEFORE_TEXTURE_ID = MapArtInGameMod.id("textures/gui/editor_before.png");
 
@@ -168,16 +169,19 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 				);
 			},
 			this::toggleDropdown
-		).withTooltip(Component.translatable("screen.map_art_included.theme.tooltip")));
+		).withLeadingIcon(SlateIcon.PALETTE_THEME)
+			.withOptionLeadingRenderer((graphics, theme, sx, sy, size) -> SlateTheme.drawThemeSwatch(graphics, sx, sy, size, theme))
+			.withTooltip(Component.translatable("screen.map_art_included.theme.tooltip")));
 
 		addRenderableWidget(new SlateButton(
 			closeX,
 			this.panelTop + 6,
 			20,
 			16,
-			Component.literal("x"),
+			Component.empty(),
 			button -> onClose()
-		));
+		).withUiIcon(SlateIcon.CLOSE)
+			.withTooltip(Component.translatable("screen.map_art_included.nav.close")));
 
 		addRenderableWidget(new StepBarWidget(
 			this.panelLeft + pad,
@@ -210,18 +214,18 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 		SlateButton backButton = new SlateButton(
 			this.panelLeft + pad,
 			bottomY,
-			64,
+			66,
 			20,
 			Component.translatable("screen.map_art_included.nav.back"),
 			button -> selectStep(this.session.currentStep.previous())
-		);
+		).withUiIcon(SlateIcon.CHEVRON_LEFT);
 		backButton.active = this.session.currentStep.hasPrevious();
 		addRenderableWidget(backButton);
 
 		addRenderableWidget(new SlateButton(
-			this.panelLeft + pad + 68,
+			this.panelLeft + pad + 70,
 			bottomY,
-			68,
+			70,
 			20,
 			Component.translatable("screen.map_art_included.nav.reset"),
 			button -> {
@@ -229,16 +233,16 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 				syncTextures();
 				rebuildWidgets();
 			}
-		));
+		).withUiIcon(SlateIcon.RESET));
 
 		boolean isFinal = !this.session.currentStep.hasNext();
 		Component nextLabel = isFinal
 			? Component.translatable("screen.map_art_included.editor.export_litematic")
 			: Component.translatable("screen.map_art_included.nav.next");
 		addRenderableWidget(new SlateButton(
-			this.panelLeft + this.panelWidth - pad - 96,
+			this.panelLeft + this.panelWidth - pad - 114,
 			bottomY,
-			96,
+			114,
 			20,
 			nextLabel,
 			button -> {
@@ -248,7 +252,8 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 					selectStep(this.session.currentStep.next());
 				}
 			}
-		).withAccent(true));
+		).withAccent(true)
+			.withUiIcon(isFinal ? SlateIcon.STEP_EXPORT : SlateIcon.CHEVRON_RIGHT));
 	}
 
 	private void selectStep(EditorStep step) {
@@ -439,7 +444,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		SlateTheme.drawCard(graphics, this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight, SlateTheme.PANEL_BG, SlateTheme.BORDER_SUBTLE);
+		SlateTheme.drawPanel(graphics, this.panelLeft, this.panelTop, this.panelWidth, this.panelHeight);
 		int titleMaxW = Math.max(40, this.panelWidth - 24 - 20 - 4 - HEADER_THEME_DROPDOWN_W - 8);
 		SlateTheme.drawText(
 			graphics,
@@ -473,8 +478,8 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 		renderStepInfo(graphics);
 		renderRightPreview(graphics, bgMouseX, bgMouseY);
 
-		int statusX = this.panelLeft + 156;
-		int statusMaxW = Math.max(20, this.panelWidth - 156 - 114);
+		int statusX = this.panelLeft + 162;
+		int statusMaxW = Math.max(20, this.panelWidth - 162 - 130);
 		SlateTheme.drawText(
 			graphics,
 			this.font,
@@ -491,6 +496,9 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 	}
 
 	private void renderStepInfo(GuiGraphicsExtractor graphics) {
+		if (this.leftColH < 172 && (this.session.currentStep == EditorStep.PROCESS || this.session.currentStep == EditorStep.EXPORT)) {
+			return;
+		}
 		int x = this.leftColX + 8;
 		int maxW = this.leftColW - 16;
 		int bottomInfoY = this.leftColY + this.leftColH - 30;

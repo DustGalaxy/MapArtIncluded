@@ -6,6 +6,7 @@ import com.midnull.mapartingame.client.ui.GalleryFileScanner.InputImageEntry;
 import com.midnull.mapartingame.client.ui.GalleryFileScanner.SchematicFileEntry;
 import com.midnull.mapartingame.client.ui.slate.SearchEditBox;
 import com.midnull.mapartingame.client.ui.slate.SlateButton;
+import com.midnull.mapartingame.client.ui.slate.SlateIcon;
 import com.midnull.mapartingame.client.ui.slate.SlateScrollList;
 import com.midnull.mapartingame.client.ui.slate.SlateTheme;
 import java.util.List;
@@ -32,7 +33,8 @@ public final class GalleryStepPanel implements EditorStepPanel {
 		int x = leftColX + 8;
 		int y = leftColY + 24;
 		int w = leftColW - 16;
-		int tabW = (w - 64) / 2;
+		int folderW = 68;
+		int tabW = (w - folderW - 8) / 2;
 
 		host.addWidget(new SlateButton(
 			x,
@@ -44,7 +46,8 @@ public final class GalleryStepPanel implements EditorStepPanel {
 				session.galleryTab = GalleryTab.IMAGES;
 				host.rebuildWidgets();
 			}
-		).withSelected(session.galleryTab == GalleryTab.IMAGES));
+		).withSelected(session.galleryTab == GalleryTab.IMAGES)
+			.withUiIcon(SlateIcon.STEP_GALLERY));
 
 		host.addWidget(new SlateButton(
 			x + tabW + 4,
@@ -59,13 +62,13 @@ public final class GalleryStepPanel implements EditorStepPanel {
 		).withSelected(session.galleryTab == GalleryTab.SCHEMATICS));
 
 		host.addWidget(new SlateButton(
-			x + w - 56,
+			x + w - folderW,
 			y,
-			56,
+			folderW,
 			18,
 			Component.translatable("screen.map_art_included.editor.open_folder"),
 			button -> host.openActiveGalleryFolder()
-		));
+		).withUiIcon(SlateIcon.FOLDER));
 
 		SearchEditBox searchBox = new SearchEditBox(
 			host.font(),
@@ -84,38 +87,40 @@ public final class GalleryStepPanel implements EditorStepPanel {
 		host.addWidget(searchBox);
 
 		int listY = y + 44;
-		int listH = Math.max(48, leftColY + leftColH - 34 - listY);
+		int listH = leftColY + leftColH - 34 - listY;
 
-		if (session.galleryTab == GalleryTab.IMAGES) {
-			this.cachedImages = host.scanner().scanImages(host.minecraft(), host.inputFolder());
-			this.imageListWidget = new SlateScrollList<>(
-				x,
-				listY,
-				w,
-				listH,
-				44,
-				Component.empty(),
-				(g, entry, idx, rx, ry, rw, rh, hovered, selected) ->
-					renderImageEntry(host.font(), g, entry, rx, ry, rw, rh, hovered, selected),
-				(entry, idx) -> host.loadImageFile(entry.path())
-			);
-			host.addWidget(this.imageListWidget);
-		} else {
-			this.cachedSchematics = host.scanner().scanSchematics(host.schematicsFolder());
-			this.schematicListWidget = new SlateScrollList<>(
-				x,
-				listY,
-				w,
-				listH,
-				36,
-				Component.empty(),
-				(g, entry, idx, rx, ry, rw, rh, hovered, selected) ->
-					renderSchematicEntry(host.font(), g, entry, rx, ry, rw, rh, hovered, selected),
-				(entry, idx) -> host.loadLitematicFile(entry.path())
-			);
-			host.addWidget(this.schematicListWidget);
+		if (listH >= 24) {
+			if (session.galleryTab == GalleryTab.IMAGES) {
+				this.cachedImages = host.scanner().scanImages(host.minecraft(), host.inputFolder());
+				this.imageListWidget = new SlateScrollList<>(
+					x,
+					listY,
+					w,
+					listH,
+					44,
+					Component.empty(),
+					(g, entry, idx, rx, ry, rw, rh, hovered, selected) ->
+						renderImageEntry(host.font(), g, entry, rx, ry, rw, rh, hovered, selected),
+					(entry, idx) -> host.loadImageFile(entry.path())
+				);
+				host.addWidget(this.imageListWidget);
+			} else {
+				this.cachedSchematics = host.scanner().scanSchematics(host.schematicsFolder());
+				this.schematicListWidget = new SlateScrollList<>(
+					x,
+					listY,
+					w,
+					listH,
+					36,
+					Component.empty(),
+					(g, entry, idx, rx, ry, rw, rh, hovered, selected) ->
+						renderSchematicEntry(host.font(), g, entry, rx, ry, rw, rh, hovered, selected),
+					(entry, idx) -> host.loadLitematicFile(entry.path())
+				);
+				host.addWidget(this.schematicListWidget);
+			}
+			refreshListItems(session);
 		}
-		refreshListItems(session);
 	}
 
 	private void refreshListItems(EditorSessionState session) {

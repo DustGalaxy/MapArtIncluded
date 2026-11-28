@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "map_art_included-gametest",
+  "version": "1.0.0",
+  "name": "Map Art Included GameTests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "com.midnull.mapartingame.gametest.MapArtClientGameTest"
+    ]
+  },
+  "depends": {
+    "map_art_included": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

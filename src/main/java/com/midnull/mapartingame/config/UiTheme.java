@@ -102,6 +102,30 @@ public enum UiTheme {
 		0xFF6B6763,
 		0xFF141210
 	),
+	CLASSIC_MC(
+		"classic_mc",
+		true,
+		0xF4C6C6C6,
+		0xFFD9D9D9,
+		0xFFE8E8E8,
+		0xFFFEF3C7,
+		0xFFA8A8A8,
+		0xFFB8B8B8,
+		0xFF555555,
+		0xFF2B2B2B,
+		0xFFB45309,
+		0xFF047857,
+		0xFFD1FAE5,
+		0xFFA7F3D0,
+		0xFF15803D,
+		0xFFB45309,
+		0xFFB91C1C,
+		0xFF1E1E1E,
+		0xFF3A3A3A,
+		0xFF525252,
+		0xFF787878,
+		0xFFFFFFFF
+	),
 	FOREST_EMERALD(
 		"forest_emerald",
 		false,
@@ -316,6 +340,11 @@ public enum UiTheme {
 
 	public int dropdownShadow() {
 		return this.light ? 0x45000000 : 0x90000000;
+	}
+
+	public UiTheme next() {
+		UiTheme[] values = values();
+		return values[(ordinal() + 1) % values.length];
 	}
 
 	/**

@@ -22,6 +22,16 @@ loom {
 	}
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "map_art_included-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -37,6 +47,11 @@ dependencies {
 sourceSets.test {
 	compileClasspath += sourceSets.client.compileClasspath
 	runtimeClasspath += sourceSets.client.runtimeClasspath
+}
+
+sourceSets.gametest {
+	compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+	runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
 }
 
 test {

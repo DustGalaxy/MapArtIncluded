@@ -5,6 +5,7 @@ import com.midnull.mapartingame.client.ui.EditorSessionState.EditTool;
 import com.midnull.mapartingame.client.ui.EditorSessionState.ProcessTab;
 import com.midnull.mapartingame.client.ui.slate.SlateButton;
 import com.midnull.mapartingame.client.ui.slate.SlateDropdown;
+import com.midnull.mapartingame.client.ui.slate.SlateIcon;
 import com.midnull.mapartingame.client.ui.slate.SlateScrollList;
 import com.midnull.mapartingame.client.ui.slate.SlateSlider;
 import com.midnull.mapartingame.client.ui.slate.SlateTheme;
@@ -170,7 +171,8 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				button.setSelected(session.compareBeforeAfter);
 				button.setMessage(compareLabel(session));
 			}
-		).withSelected(session.compareBeforeAfter));
+		).withSelected(session.compareBeforeAfter)
+			.withUiIcon(SlateIcon.COMPARE));
 
 		int sliderY = py + 64;
 		int maxSliderBottom = leftColY + leftColH - 34;
@@ -271,6 +273,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 					host.rebuildWidgets();
 				}
 			).withSelected(session.activeTool == tool)
+				.withUiIcon(iconForTool(tool))
 				.withTooltip(Component.translatable(tool.translationKey() + ".tooltip")));
 		}
 
@@ -338,7 +341,8 @@ public final class ProcessStepPanel implements EditorStepPanel {
 					host.rebuildWidgets();
 				}
 			}
-		).withTooltip(Component.translatable("screen.map_art_included.editor.undo.tooltip"));
+		).withUiIcon(SlateIcon.UNDO)
+			.withTooltip(Component.translatable("screen.map_art_included.editor.undo.tooltip"));
 		undoBtn.active = session.editLayer.canUndo();
 		host.addWidget(undoBtn);
 
@@ -354,7 +358,8 @@ public final class ProcessStepPanel implements EditorStepPanel {
 					host.rebuildWidgets();
 				}
 			}
-		).withTooltip(Component.translatable("screen.map_art_included.editor.redo.tooltip"));
+		).withUiIcon(SlateIcon.REDO)
+			.withTooltip(Component.translatable("screen.map_art_included.editor.redo.tooltip"));
 		redoBtn.active = session.editLayer.canRedo();
 		host.addWidget(redoBtn);
 
@@ -369,7 +374,8 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				host.syncTextures();
 				host.rebuildWidgets();
 			}
-		).withTooltip(Component.translatable("screen.map_art_included.editor.clear_edits.tooltip"));
+		).withUiIcon(SlateIcon.TRASH)
+			.withTooltip(Component.translatable("screen.map_art_included.editor.clear_edits.tooltip"));
 		clearBtn.active = session.editLayer.overrideCount() > 0;
 		host.addWidget(clearBtn);
 
@@ -405,40 +411,43 @@ public final class ProcessStepPanel implements EditorStepPanel {
 		host.addWidget(activeBrushBtn);
 
 		int listY = y + 88;
-		int listH = Math.max(40, leftColY + leftColH - 34 - listY);
-		SlateScrollList<BrushPaletteOption> brushPaletteListWidget = new SlateScrollList<>(
-			x,
-			listY,
-			w,
-			listH,
-			22,
-			Component.empty(),
-			(g, option, idx, rx, ry, rw, rh, hovered, selected) ->
-				renderBrushPaletteRow(host.font(), session, g, option, rx, ry, rw, rh, hovered),
-			(option, idx) -> {
-				if (option.cutoutShade() != null) {
-					session.brushShade = option.cutoutShade();
-				} else {
-					BlockPaletteEntry entry = option.entry();
-					MapColor.Brightness shadeB = session.staircaseMode
-						? session.brushShade.brightness()
-						: MapColor.Brightness.NORMAL;
-					session.brushShade = PaletteShade.of(entry.mapColor(), shadeB, entry.selectedBlock());
+		int bottomReserve = leftColH >= 172 ? 34 : 6;
+		int listH = leftColY + leftColH - bottomReserve - listY;
+		if (listH >= 24) {
+			SlateScrollList<BrushPaletteOption> brushPaletteListWidget = new SlateScrollList<>(
+				x,
+				listY,
+				w,
+				listH,
+				22,
+				Component.empty(),
+				(g, option, idx, rx, ry, rw, rh, hovered, selected) ->
+					renderBrushPaletteRow(host.font(), session, g, option, rx, ry, rw, rh, hovered),
+				(option, idx) -> {
+					if (option.cutoutShade() != null) {
+						session.brushShade = option.cutoutShade();
+					} else {
+						BlockPaletteEntry entry = option.entry();
+						MapColor.Brightness shadeB = session.staircaseMode
+							? session.brushShade.brightness()
+							: MapColor.Brightness.NORMAL;
+						session.brushShade = PaletteShade.of(entry.mapColor(), shadeB, entry.selectedBlock());
+					}
+					if (session.activeTool == EditTool.PAN || session.activeTool == EditTool.ERASER) {
+						session.activeTool = EditTool.BRUSH;
+					}
+					host.rebuildWidgets();
 				}
-				if (session.activeTool == EditTool.PAN || session.activeTool == EditTool.ERASER) {
-					session.activeTool = EditTool.BRUSH;
-				}
-				host.rebuildWidgets();
+			);
+			List<BrushPaletteOption> brushOptions = new ArrayList<>();
+			brushOptions.add(new BrushPaletteOption(PaletteShade.EMPTY, null));
+			brushOptions.add(new BrushPaletteOption(PaletteShade.GLASS, null));
+			for (BlockPaletteEntry entry : session.activePalette.getEntries()) {
+				brushOptions.add(new BrushPaletteOption(null, entry));
 			}
-		);
-		List<BrushPaletteOption> brushOptions = new ArrayList<>();
-		brushOptions.add(new BrushPaletteOption(PaletteShade.EMPTY, null));
-		brushOptions.add(new BrushPaletteOption(PaletteShade.GLASS, null));
-		for (BlockPaletteEntry entry : session.activePalette.getEntries()) {
-			brushOptions.add(new BrushPaletteOption(null, entry));
+			brushPaletteListWidget.setItems(brushOptions);
+			host.addWidget(brushPaletteListWidget);
 		}
-		brushPaletteListWidget.setItems(brushOptions);
-		host.addWidget(brushPaletteListWidget);
 	}
 
 	private static void renderBrushPaletteRow(
@@ -531,5 +540,14 @@ public final class ProcessStepPanel implements EditorStepPanel {
 	private static Component formatSignedPercent(double val) {
 		int pct = (int) Math.round(val * 100.0);
 		return Component.literal((pct > 0 ? "+" : "") + pct + "%");
+	}
+
+	private static SlateIcon iconForTool(EditTool tool) {
+		return switch (tool) {
+			case PAN -> SlateIcon.TOOL_PAN;
+			case BRUSH -> SlateIcon.TOOL_BRUSH;
+			case EYEDROPPER -> SlateIcon.TOOL_EYEDROPPER;
+			case ERASER -> SlateIcon.TOOL_ERASER;
+		};
 	}
 }

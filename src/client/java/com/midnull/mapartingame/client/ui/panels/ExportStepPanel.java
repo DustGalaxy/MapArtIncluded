@@ -4,6 +4,7 @@ import com.midnull.mapartingame.client.ui.EditorSessionState;
 import com.midnull.mapartingame.client.ui.slate.SearchEditBox;
 import com.midnull.mapartingame.client.ui.slate.SlateButton;
 import com.midnull.mapartingame.client.ui.slate.SlateDropdown;
+import com.midnull.mapartingame.client.ui.slate.SlateIcon;
 import com.midnull.mapartingame.client.ui.slate.SlateScrollList;
 import com.midnull.mapartingame.client.ui.slate.SlateTheme;
 import com.midnull.mapartingame.schematic.StaircaseHeightLimit;
@@ -91,7 +92,7 @@ public final class ExportStepPanel implements EditorStepPanel {
 			18,
 			Component.translatable("screen.map_art_included.export.copy_materials"),
 			b -> host.copyMaterialsToClipboard()
-		));
+		).withUiIcon(SlateIcon.COPY));
 
 		int thirdW = (w - 6) / 3;
 		host.addWidget(new SlateButton(
@@ -101,7 +102,8 @@ public final class ExportStepPanel implements EditorStepPanel {
 			18,
 			Component.literal(".litematic"),
 			b -> host.exportFormat("litematic")
-		).withAccent(true));
+		).withAccent(true)
+			.withUiIcon(SlateIcon.STEP_EXPORT));
 
 		host.addWidget(new SlateButton(
 			x + thirdW + 3,
@@ -132,7 +134,8 @@ public final class ExportStepPanel implements EditorStepPanel {
 			18,
 			Component.translatable("screen.map_art_included.export.zip_tiles"),
 			b -> host.exportTiledZip()
-		).withTooltip(Component.translatable("screen.map_art_included.export.zip_tiles.tooltip")));
+		).withUiIcon(SlateIcon.STEP_EXPORT)
+			.withTooltip(Component.translatable("screen.map_art_included.export.zip_tiles.tooltip")));
 
 		SlateButton tileModeBtn = new SlateButton(
 			x + zipBtnW + formatW + 6,

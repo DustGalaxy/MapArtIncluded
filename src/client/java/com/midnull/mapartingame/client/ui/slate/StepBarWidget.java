@@ -76,9 +76,8 @@ public final class StepBarWidget extends AbstractWidget {
 				? SlateTheme.ACCENT_BLUE
 				: (completed ? SlateTheme.SUCCESS : SlateTheme.INPUT_BG);
 			graphics.fill(badgeX, badgeY, badgeX + badgeSize, badgeY + badgeSize, badgeBg);
-			String numStr = Integer.toString(step.index() + 1);
-			int numColor = (activeTab || completed) ? SlateTheme.TEXT_ON_ACCENT : SlateTheme.TEXT_MUTED;
-			SlateTheme.drawCenteredText(graphics, font, numStr, badgeX + badgeSize / 2, badgeY + (badgeSize - 7) / 2, numColor);
+			int iconColor = (activeTab || completed) ? SlateTheme.TEXT_ON_ACCENT : SlateTheme.TEXT_MUTED;
+			iconForStep(step).drawCentered(graphics, badgeX, badgeY, badgeSize, badgeSize, iconColor);
 
 			int titleX = badgeX + badgeSize + 4;
 			int titleMaxW = Math.max(4, tabX + w - 4 - titleX);
@@ -113,5 +112,15 @@ public final class StepBarWidget extends AbstractWidget {
 			index = steps.length - 1;
 		}
 		return steps[index];
+	}
+
+	private static SlateIcon iconForStep(EditorStep step) {
+		return switch (step) {
+			case GALLERY -> SlateIcon.STEP_GALLERY;
+			case FRAMING -> SlateIcon.STEP_FRAMING;
+			case PALETTE -> SlateIcon.STEP_PALETTE;
+			case PROCESS -> SlateIcon.STEP_PROCESS;
+			case EXPORT -> SlateIcon.STEP_EXPORT;
+		};
 	}
 }

@@ -28,6 +28,11 @@ public final class SlateDropdown<T> extends AbstractWidget {
 		}
 	}
 
+	@FunctionalInterface
+	public interface OptionLeadingRenderer<T> {
+		void render(GuiGraphicsExtractor graphics, T option, int x, int y, int size);
+	}
+
 	private final List<T> options;
 	private final Function<T, Component> buttonFormatter;
 	private final Function<T, Component> optionFormatter;
@@ -39,6 +44,8 @@ public final class SlateDropdown<T> extends AbstractWidget {
 	private double scrollOffset;
 	private boolean draggingScrollbar;
 	private Component customTooltip;
+	private SlateIcon leadingIcon;
+	private OptionLeadingRenderer<T> optionLeadingRenderer;
 
 	public SlateDropdown(
 		int x,
@@ -68,6 +75,16 @@ public final class SlateDropdown<T> extends AbstractWidget {
 	public SlateDropdown<T> withTooltip(Component tooltip) {
 		this.customTooltip = tooltip;
 		setTooltip(tooltip == null ? null : Tooltip.create(tooltip));
+		return this;
+	}
+
+	public SlateDropdown<T> withLeadingIcon(SlateIcon leadingIcon) {
+		this.leadingIcon = leadingIcon;
+		return this;
+	}
+
+	public SlateDropdown<T> withOptionLeadingRenderer(OptionLeadingRenderer<T> optionLeadingRenderer) {
+		this.optionLeadingRenderer = optionLeadingRenderer;
 		return this;
 	}
 
@@ -139,18 +156,32 @@ public final class SlateDropdown<T> extends AbstractWidget {
 		SlateTheme.drawCard(graphics, getX(), getY(), getWidth(), getHeight(), bg, border);
 
 		Font font = Minecraft.getInstance().font;
-		String arrow = this.open ? "^" : "v";
-		int arrowW = font.width(arrow);
 		int pad = 6;
-		int textMaxW = Math.max(8, getWidth() - pad * 2 - arrowW - 4);
+		int leadingW = 0;
+		if (this.leadingIcon != null) {
+			int iconY = getY() + (getHeight() - SlateIcon.ICON_SIZE) / 2;
+			int iconTint = !this.active
+				? SlateTheme.TEXT_DISABLED
+				: (this.open || this.isHoveredOrFocused() ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_SECONDARY);
+			this.leadingIcon.draw(graphics, getX() + pad, iconY, iconTint);
+			leadingW = SlateIcon.ICON_SIZE + 4;
+		}
+		int arrowW = SlateIcon.ICON_SIZE;
+		int textMaxW = Math.max(8, getWidth() - pad * 2 - leadingW - arrowW - 4);
 		Component formatted = this.buttonFormatter.apply(this.selected);
 		setMessage(formatted);
 		String fullText = formatted.getString();
 		String label = SlateTheme.ellipsize(font, fullText, textMaxW);
 		int textY = getY() + (getHeight() - font.lineHeight) / 2;
 
-		SlateTheme.drawText(graphics, font, label, getX() + pad, textY, textColor);
-		SlateTheme.drawText(graphics, font, arrow, getX() + getWidth() - pad - arrowW, textY, this.active ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_DISABLED);
+		SlateTheme.drawText(graphics, font, label, getX() + pad + leadingW, textY, textColor);
+		SlateIcon chevron = this.open ? SlateIcon.CHEVRON_UP : SlateIcon.CHEVRON_DOWN;
+		chevron.draw(
+			graphics,
+			getX() + getWidth() - pad - arrowW,
+			getY() + (getHeight() - SlateIcon.ICON_SIZE) / 2,
+			this.active ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_DISABLED
+		);
 
 		if (this.open) {
 			setTooltip(null);
@@ -203,20 +234,24 @@ public final class SlateDropdown<T> extends AbstractWidget {
 				graphics.outline(innerX, rowY, innerW, ROW_HEIGHT - 1, SlateTheme.BORDER_HOVER);
 			}
 
-			String text = SlateTheme.ellipsize(font, this.optionFormatter.apply(option), Math.max(8, innerW - 10));
+			int textOffset = 6;
+			if (this.optionLeadingRenderer != null) {
+				int swatchSize = 10;
+				int swatchY = rowY + (ROW_HEIGHT - 1 - swatchSize) / 2;
+				this.optionLeadingRenderer.render(graphics, option, innerX + 5, swatchY, swatchSize);
+				textOffset = 19;
+			}
+
+			String text = SlateTheme.ellipsize(font, this.optionFormatter.apply(option), Math.max(8, innerW - textOffset - 4));
 			int textColor = isSelected ? SlateTheme.ACCENT_CYAN : SlateTheme.TEXT_PRIMARY;
-			SlateTheme.drawText(graphics, font, text, innerX + 6, rowY + (ROW_HEIGHT - 1 - font.lineHeight) / 2, textColor);
+			SlateTheme.drawText(graphics, font, text, innerX + textOffset, rowY + (ROW_HEIGHT - 1 - font.lineHeight) / 2, textColor);
 		}
 		graphics.disableScissor();
 
 		if (bounds.maxScroll() > 0) {
 			int trackX = bounds.x() + bounds.width() - 6;
-			graphics.fill(trackX, innerY, trackX + 4, innerY + innerH, SlateTheme.SURFACE_BG);
 			int totalH = this.options.size() * ROW_HEIGHT;
-			double ratio = Math.min(1.0, (double) innerH / totalH);
-			int thumbH = Math.max(12, (int) Math.round(innerH * ratio));
-			int thumbY = innerY + (int) Math.round((this.scrollOffset / bounds.maxScroll()) * (innerH - thumbH));
-			graphics.fill(trackX, thumbY, trackX + 4, thumbY + thumbH, SlateTheme.ACCENT_BLUE);
+			SlateTheme.drawScrollbar(graphics, trackX, innerY, innerH, this.scrollOffset, bounds.maxScroll(), (double) innerH / totalH);
 		}
 	}
 

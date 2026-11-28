@@ -3,6 +3,7 @@ package com.midnull.mapartingame.client.ui.panels;
 import com.midnull.mapartingame.client.ui.EditorSessionState;
 import com.midnull.mapartingame.client.ui.slate.SlateButton;
 import com.midnull.mapartingame.client.ui.slate.SlateDropdown;
+import com.midnull.mapartingame.client.ui.slate.SlateIcon;
 import com.midnull.mapartingame.client.ui.slate.SlateSlider;
 import com.midnull.mapartingame.convert.BackgroundFill;
 import com.midnull.mapartingame.convert.ScaleMode;
@@ -27,31 +28,31 @@ public final class FramingStepPanel implements EditorStepPanel {
 
 		int pairBtnW = 20;
 		int labelW = halfW - pairBtnW * 2 - 4;
-		host.addWidget(new SlateButton(x, y, pairBtnW, 18, Component.literal("-"), b -> {
+		host.addWidget(new SlateButton(x, y, pairBtnW, 18, Component.empty(), b -> {
 			host.controller().setMapGrid(session.mapsWide - 1, session.mapsHigh);
 			host.syncTextures();
 			host.rebuildWidgets();
-		}));
+		}).withUiIcon(SlateIcon.MINUS));
 		host.addWidget(new SlateButton(x + pairBtnW + 2, y, labelW, 18, Component.translatable("screen.map_art_included.editor.maps_wide", session.mapsWide), b -> {}));
-		host.addWidget(new SlateButton(x + pairBtnW + labelW + 4, y, pairBtnW, 18, Component.literal("+"), b -> {
+		host.addWidget(new SlateButton(x + pairBtnW + labelW + 4, y, pairBtnW, 18, Component.empty(), b -> {
 			host.controller().setMapGrid(session.mapsWide + 1, session.mapsHigh);
 			host.syncTextures();
 			host.rebuildWidgets();
-		}));
+		}).withUiIcon(SlateIcon.PLUS));
 
 		int hx = x + halfW + 4;
 		int hLabelW = (w - halfW - 4) - pairBtnW * 2 - 4;
-		host.addWidget(new SlateButton(hx, y, pairBtnW, 18, Component.literal("-"), b -> {
+		host.addWidget(new SlateButton(hx, y, pairBtnW, 18, Component.empty(), b -> {
 			host.controller().setMapGrid(session.mapsWide, session.mapsHigh - 1);
 			host.syncTextures();
 			host.rebuildWidgets();
-		}));
+		}).withUiIcon(SlateIcon.MINUS));
 		host.addWidget(new SlateButton(hx + pairBtnW + 2, y, hLabelW, 18, Component.translatable("screen.map_art_included.editor.maps_high", session.mapsHigh), b -> {}));
-		host.addWidget(new SlateButton(hx + pairBtnW + hLabelW + 4, y, pairBtnW, 18, Component.literal("+"), b -> {
+		host.addWidget(new SlateButton(hx + pairBtnW + hLabelW + 4, y, pairBtnW, 18, Component.empty(), b -> {
 			host.controller().setMapGrid(session.mapsWide, session.mapsHigh + 1);
 			host.syncTextures();
 			host.rebuildWidgets();
-		}));
+		}).withUiIcon(SlateIcon.PLUS));
 
 		int presetW = (w - 12) / 4;
 		int[][] presets = { {1, 1}, {2, 2}, {3, 2}, {4, 4} };
@@ -138,7 +139,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 				host.controller().rebuildConversion();
 				host.syncTextures();
 			}
-		));
+		).withUiIcon(SlateIcon.RESET));
 
 		this.zoomSlider = new SlateSlider(
 			x,

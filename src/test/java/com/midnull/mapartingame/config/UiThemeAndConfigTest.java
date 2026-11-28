@@ -24,7 +24,7 @@ class UiThemeAndConfigTest {
 			assertEquals(theme, UiTheme.fromId("  " + theme.id().toUpperCase() + "  "));
 			assertEquals("screen.map_art_included.theme." + theme.id(), theme.translationKey());
 		}
-		assertEquals(6, UiTheme.values().length);
+		assertEquals(7, UiTheme.values().length);
 		assertEquals(UiTheme.DARK_SLATE, UiTheme.fromId(null));
 		assertEquals(UiTheme.DARK_SLATE, UiTheme.fromId(""));
 		assertEquals(UiTheme.DARK_SLATE, UiTheme.fromId("nonexistent_theme"));
@@ -34,6 +34,8 @@ class UiThemeAndConfigTest {
 	void lightAndDarkShadowTokensMatchThemePolarity() {
 		assertTrue(UiTheme.LIGHT_PAPER.isLight());
 		assertEquals(0x45000000, UiTheme.LIGHT_PAPER.dropdownShadow());
+		assertTrue(UiTheme.CLASSIC_MC.isLight());
+		assertEquals(0x45000000, UiTheme.CLASSIC_MC.dropdownShadow());
 		assertFalse(UiTheme.DARK_SLATE.isLight());
 		assertEquals(0x90000000, UiTheme.DARK_SLATE.dropdownShadow());
 	}
