@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-11-28
+
+- **3D Branding & Transparent Banner**: Replaced placeholder icon with a custom Blockbench 3D `Map Art Included` icon (`512×512`) and added a transparent 3D title banner (`docs/banner.png`) in `README.md`.
+- **Unified Mod ID & Title**: Standardized mod ID to `map_art_included` and display name to `Map Art Included` (`config/map_art_included.json`, `map_art_included/input/`, `map_art_included/exports/`).
+- **Compatibility & Credits**: Lowered minimum Fabric Loader requirement to `>=0.18.0` for Modrinth App compatibility and added *Trailers Vision* (`CC-BY-4.0`) attribution.
+
 ## 1.0.0 — 2026-11-27
 
 Initial public release of **Map Art Included** for Minecraft `26.3` (Fabric).

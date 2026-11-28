@@ -30,7 +30,7 @@ Client-side Minecraft Fabric mod (`26.3`) for designing, editing, and exporting 
 .\gradlew.bat test build
 ```
 
-Built JARs are written to `build/libs/map_art_included-1.0.0.jar`.
+Built JARs are written to `build/libs/map_art_included-1.0.1.jar`.
 
 ## Credits
 
