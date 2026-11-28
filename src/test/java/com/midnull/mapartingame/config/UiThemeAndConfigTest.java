@@ -22,7 +22,7 @@ class UiThemeAndConfigTest {
 			assertTrue(ids.add(theme.id()), "Duplicate theme id: " + theme.id());
 			assertEquals(theme, UiTheme.fromId(theme.id()));
 			assertEquals(theme, UiTheme.fromId("  " + theme.id().toUpperCase() + "  "));
-			assertEquals("screen.mapartincluded.theme." + theme.id(), theme.translationKey());
+			assertEquals("screen.map_art_included.theme." + theme.id(), theme.translationKey());
 		}
 		assertEquals(6, UiTheme.values().length);
 		assertEquals(UiTheme.DARK_SLATE, UiTheme.fromId(null));
@@ -40,7 +40,7 @@ class UiThemeAndConfigTest {
 
 	@Test
 	void configSaveAndLoadRoundTripsEveryTheme(@TempDir Path tempDir) throws IOException {
-		Path configPath = tempDir.resolve("nested/mapartincluded.json");
+		Path configPath = tempDir.resolve("nested/map_art_included.json");
 		assertEquals(UiTheme.DARK_SLATE, MapArtConfig.load(configPath).uiTheme());
 
 		for (UiTheme theme : UiTheme.values()) {

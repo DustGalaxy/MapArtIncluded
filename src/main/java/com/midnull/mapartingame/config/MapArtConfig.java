@@ -13,10 +13,10 @@ import java.nio.file.Path;
 import java.util.Objects;
 
 /**
- * Persistent client configuration stored in {@code config/mapartincluded.json}.
+ * Persistent client configuration stored in {@code config/map_art_included.json}.
  */
 public final class MapArtConfig {
-	public static final String FILE_NAME = "mapartincluded.json";
+	public static final String FILE_NAME = "map_art_included.json";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private String uiTheme = UiTheme.DARK_SLATE.id();

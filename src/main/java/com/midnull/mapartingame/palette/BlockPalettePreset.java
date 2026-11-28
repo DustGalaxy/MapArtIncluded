@@ -22,7 +22,7 @@ public enum BlockPalettePreset {
 	}
 
 	public String getTranslationKey() {
-		return "palette.mapartincluded.preset." + this.id;
+		return "palette.map_art_included.preset." + this.id;
 	}
 
 	public BlockPalettePreset next() {

@@ -18,7 +18,7 @@ public enum ColorMetric {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapartincluded.editor.metric." + this.id;
+		return "screen.map_art_included.editor.metric." + this.id;
 	}
 
 	public ColorMetric next() {

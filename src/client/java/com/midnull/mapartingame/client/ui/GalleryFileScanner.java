@@ -27,7 +27,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 
 /**
- * Scans mapartincluded/input and schematics/ directories and manages cached 48x48 DynamicTexture thumbnails.
+ * Scans map_art_included/input and schematics/ directories and manages cached 48x48 DynamicTexture thumbnails.
  */
 public final class GalleryFileScanner {
 	private static final int THUMB_SIZE = 48;

@@ -27,7 +27,7 @@ public enum EditorStep {
 	}
 
 	public String translationKey() {
-		return "screen.mapartincluded.step." + this.id;
+		return "screen.map_art_included.step." + this.id;
 	}
 
 	public boolean hasPrevious() {

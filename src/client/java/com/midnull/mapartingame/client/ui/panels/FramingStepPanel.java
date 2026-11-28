@@ -32,7 +32,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 			host.syncTextures();
 			host.rebuildWidgets();
 		}));
-		host.addWidget(new SlateButton(x + pairBtnW + 2, y, labelW, 18, Component.translatable("screen.mapartincluded.editor.maps_wide", session.mapsWide), b -> {}));
+		host.addWidget(new SlateButton(x + pairBtnW + 2, y, labelW, 18, Component.translatable("screen.map_art_included.editor.maps_wide", session.mapsWide), b -> {}));
 		host.addWidget(new SlateButton(x + pairBtnW + labelW + 4, y, pairBtnW, 18, Component.literal("+"), b -> {
 			host.controller().setMapGrid(session.mapsWide + 1, session.mapsHigh);
 			host.syncTextures();
@@ -46,7 +46,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 			host.syncTextures();
 			host.rebuildWidgets();
 		}));
-		host.addWidget(new SlateButton(hx + pairBtnW + 2, y, hLabelW, 18, Component.translatable("screen.mapartincluded.editor.maps_high", session.mapsHigh), b -> {}));
+		host.addWidget(new SlateButton(hx + pairBtnW + 2, y, hLabelW, 18, Component.translatable("screen.map_art_included.editor.maps_high", session.mapsHigh), b -> {}));
 		host.addWidget(new SlateButton(hx + pairBtnW + hLabelW + 4, y, pairBtnW, 18, Component.literal("+"), b -> {
 			host.controller().setMapGrid(session.mapsWide, session.mapsHigh + 1);
 			host.syncTextures();
@@ -80,7 +80,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 			18,
 			Arrays.asList(ScaleMode.values()),
 			session.scaleMode,
-			mode -> Component.translatable("screen.mapartincluded.editor.scale_button", Component.translatable(mode.getTranslationKey())),
+			mode -> Component.translatable("screen.map_art_included.editor.scale_button", Component.translatable(mode.getTranslationKey())),
 			mode -> Component.translatable(mode.getTranslationKey()),
 			mode -> {
 				session.scaleMode = mode;
@@ -97,7 +97,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 			18,
 			Arrays.asList(BackgroundFill.values()),
 			session.backgroundFill,
-			bg -> Component.translatable("screen.mapartincluded.editor.background_button", Component.translatable(bg.getTranslationKey())),
+			bg -> Component.translatable("screen.map_art_included.editor.background_button", Component.translatable(bg.getTranslationKey())),
 			bg -> Component.translatable(bg.getTranslationKey()),
 			bg -> {
 				session.backgroundFill = bg;
@@ -127,7 +127,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 			y + 66,
 			w - halfW - 4,
 			18,
-			Component.translatable("screen.mapartincluded.editor.reset_crop"),
+			Component.translatable("screen.map_art_included.editor.reset_crop"),
 			button -> {
 				session.zoom = 1.0;
 				session.panX = 0.0;
@@ -145,7 +145,7 @@ public final class FramingStepPanel implements EditorStepPanel {
 			y + 88,
 			w,
 			24,
-			Component.translatable("screen.mapartincluded.editor.zoom"),
+			Component.translatable("screen.map_art_included.editor.zoom"),
 			1.0,
 			8.0,
 			0.1,
@@ -169,8 +169,8 @@ public final class FramingStepPanel implements EditorStepPanel {
 	private static Component autoTrimLabel(EditorSessionState session) {
 		return Component.translatable(
 			session.autoTrim
-				? "screen.mapartincluded.editor.autotrim_on"
-				: "screen.mapartincluded.editor.autotrim_off"
+				? "screen.map_art_included.editor.autotrim_on"
+				: "screen.map_art_included.editor.autotrim_off"
 		);
 	}
 }

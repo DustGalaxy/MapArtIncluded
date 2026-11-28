@@ -27,7 +27,7 @@ public enum StaircaseHeightLimit {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapartincluded.editor.height_limit." + this.id;
+		return "screen.map_art_included.editor.height_limit." + this.id;
 	}
 
 	public StaircaseHeightLimit next() {

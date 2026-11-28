@@ -112,7 +112,7 @@ public final class LitematicExporter {
 	) {
 		Objects.requireNonNull(grid, "grid");
 		String safeName = (schematicName == null || schematicName.isBlank()) ? "MapArt" : schematicName;
-		String safeAuthor = (author == null || author.isBlank()) ? "MapArtIncluded" : author;
+		String safeAuthor = (author == null || author.isBlank()) ? "Map Art Included" : author;
 		String safeDescription = description == null ? "" : description;
 
 		List<BlockState> palette = new ArrayList<>();

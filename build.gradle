@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"mapartincluded" {
+		"map_art_included" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

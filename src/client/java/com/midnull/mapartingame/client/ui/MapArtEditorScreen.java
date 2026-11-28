@@ -100,7 +100,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 	private int rightColH;
 
 	public MapArtEditorScreen(Screen parent) {
-		super(Component.translatable("screen.mapartincluded.editor.title"));
+		super(Component.translatable("screen.map_art_included.editor.title"));
 		this.parent = parent;
 		this.stepPanels.put(EditorStep.GALLERY, new GalleryStepPanel());
 		this.stepPanels.put(EditorStep.FRAMING, this.framingPanel);
@@ -158,17 +158,17 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			16,
 			Arrays.asList(UiTheme.values()),
 			SlateTheme.currentTheme(),
-			theme -> Component.translatable("screen.mapartincluded.theme.button", Component.translatable(theme.translationKey())),
+			theme -> Component.translatable("screen.map_art_included.theme.button", Component.translatable(theme.translationKey())),
 			theme -> Component.translatable(theme.translationKey()),
 			theme -> {
 				MapArtInGameClient.applyAndSaveTheme(theme);
 				this.session.statusMessage = Component.translatable(
-					"screen.mapartincluded.editor.status_theme",
+					"screen.map_art_included.editor.status_theme",
 					Component.translatable(theme.translationKey())
 				);
 			},
 			this::toggleDropdown
-		).withTooltip(Component.translatable("screen.mapartincluded.theme.tooltip")));
+		).withTooltip(Component.translatable("screen.map_art_included.theme.tooltip")));
 
 		addRenderableWidget(new SlateButton(
 			closeX,
@@ -212,7 +212,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			bottomY,
 			64,
 			20,
-			Component.translatable("screen.mapartincluded.nav.back"),
+			Component.translatable("screen.map_art_included.nav.back"),
 			button -> selectStep(this.session.currentStep.previous())
 		);
 		backButton.active = this.session.currentStep.hasPrevious();
@@ -223,7 +223,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			bottomY,
 			68,
 			20,
-			Component.translatable("screen.mapartincluded.nav.reset"),
+			Component.translatable("screen.map_art_included.nav.reset"),
 			button -> {
 				this.controller.resetSession();
 				syncTextures();
@@ -233,8 +233,8 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 
 		boolean isFinal = !this.session.currentStep.hasNext();
 		Component nextLabel = isFinal
-			? Component.translatable("screen.mapartincluded.editor.export_litematic")
-			: Component.translatable("screen.mapartincluded.nav.next");
+			? Component.translatable("screen.map_art_included.editor.export_litematic")
+			: Component.translatable("screen.map_art_included.nav.next");
 		addRenderableWidget(new SlateButton(
 			this.panelLeft + this.panelWidth - pad - 96,
 			bottomY,
@@ -346,10 +346,10 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 				case OSX -> new ProcessBuilder("open", target).start();
 				default -> new ProcessBuilder("xdg-open", target).start();
 			}
-			this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_folder_opened");
+			this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_folder_opened");
 		} catch (IOException ex) {
 			MapArtInGameMod.LOGGER.warn("Failed to open folder {}", dir, ex);
-			this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_load_error", ex.getMessage());
+			this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_load_error", ex.getMessage());
 		}
 	}
 
@@ -362,7 +362,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			rebuildWidgets();
 		} catch (IOException ex) {
 			MapArtInGameMod.LOGGER.warn("Failed to load image {}", file, ex);
-			this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_load_error", ex.getMessage());
+			this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_load_error", ex.getMessage());
 		}
 	}
 
@@ -375,7 +375,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			rebuildWidgets();
 		} catch (IOException ex) {
 			MapArtInGameMod.LOGGER.warn("Failed to import litematic {}", file, ex);
-			this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_load_error", ex.getMessage());
+			this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_load_error", ex.getMessage());
 		}
 	}
 
@@ -391,13 +391,13 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			Path exported = this.controller.export(formatId, targetDir, this.minecraft.getUser().getName());
 			String fileName = exported.getFileName().toString();
 			String msgKey = "png".equals(formatId)
-				? "screen.mapartincluded.editor.status_exported_png"
-				: "screen.mapartincluded.editor.status_exported";
+				? "screen.map_art_included.editor.status_exported_png"
+				: "screen.map_art_included.editor.status_exported";
 			this.session.statusMessage = Component.translatable(msgKey, fileName);
 		} catch (IOException ex) {
 			MapArtInGameMod.LOGGER.warn("Failed to export format {}", formatId, ex);
 			String err = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
-			this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_export_error", err);
+			this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_export_error", err);
 		}
 	}
 
@@ -413,14 +413,14 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			TiledExportSummary summary = this.controller.exportTiledZip(targetDir, this.minecraft.getUser().getName());
 			String zipName = summary.zipFile().getFileName().toString();
 			this.session.statusMessage = Component.translatable(
-				"screen.mapartincluded.editor.status_exported_zip",
+				"screen.map_art_included.editor.status_exported_zip",
 				summary.tileCount(),
 				zipName
 			);
 		} catch (IOException ex) {
 			MapArtInGameMod.LOGGER.warn("Failed to export 1x1 zip", ex);
 			String err = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
-			this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_export_error", err);
+			this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_export_error", err);
 		}
 	}
 
@@ -430,7 +430,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			return;
 		}
 		this.minecraft.keyboardHandler.setClipboard(this.controller.formatMaterialClipboardSummary());
-		this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_copied");
+		this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_copied");
 	}
 
 	// =========================================================================
@@ -496,7 +496,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 		int bottomInfoY = this.leftColY + this.leftColH - 30;
 
 		Component sourceText = Component.translatable(
-			"screen.mapartincluded.editor.source_info",
+			"screen.map_art_included.editor.source_info",
 			SlateTheme.ellipsize(this.font, this.session.sourceName, Math.max(30, maxW - 70)),
 			this.session.sourceImage.width(),
 			this.session.sourceImage.height()
@@ -505,7 +505,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 
 		if (this.session.finalResult != null) {
 			Component resultText = Component.translatable(
-				"screen.mapartincluded.editor.result_info",
+				"screen.map_art_included.editor.result_info",
 				this.session.finalResult.width(),
 				this.session.finalResult.height(),
 				this.session.finalResult.uniqueBlockCount(),
@@ -517,7 +517,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 
 		if (this.session.currentStep == EditorStep.EXPORT && this.session.voxelGrid != null && this.leftColH >= 186) {
 			Component dims = Component.translatable(
-				"screen.mapartincluded.editor.export_summary",
+				"screen.map_art_included.editor.export_summary",
 				this.session.voxelGrid.sizeX(),
 				this.session.voxelGrid.sizeY(),
 				this.session.voxelGrid.sizeZ(),
@@ -635,10 +635,10 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			String info;
 			if (shade.isAir()) {
 				info = "(" + this.hoveredArtPixelX + ", " + this.hoveredArtPixelY + ") "
-					+ Component.translatable("screen.mapartincluded.editor.empty_pixel").getString();
+					+ Component.translatable("screen.map_art_included.editor.empty_pixel").getString();
 			} else if (shade.isMapTransparent()) {
 				info = "(" + this.hoveredArtPixelX + ", " + this.hoveredArtPixelY + ") "
-					+ shade.block().getName().getString() + " [" + Component.translatable("screen.mapartincluded.editor.transparent_tag").getString() + "]";
+					+ shade.block().getName().getString() + " [" + Component.translatable("screen.map_art_included.editor.transparent_tag").getString() + "]";
 			} else {
 				info = "(" + this.hoveredArtPixelX + ", " + this.hoveredArtPixelY + ") " + shade.block().getName().getString() + " [" + shade.brightness().name() + "]";
 			}
@@ -647,15 +647,15 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			SlateTheme.drawText(
 				graphics,
 				this.font,
-				SlateTheme.ellipsize(this.font, Component.translatable("screen.mapartincluded.editor.framing_hint"), maxW),
+				SlateTheme.ellipsize(this.font, Component.translatable("screen.map_art_included.editor.framing_hint"), maxW),
 				fx,
 				fy,
 				SlateTheme.TEXT_MUTED
 			);
 		} else if (this.session.currentStep == EditorStep.PROCESS) {
 			String hintKey = this.session.processTab == ProcessTab.PIXELS
-				? "screen.mapartincluded.editor.pixel_hint." + this.session.activeTool.name().toLowerCase(Locale.ROOT)
-				: "screen.mapartincluded.editor.pixel_hint";
+				? "screen.map_art_included.editor.pixel_hint." + this.session.activeTool.name().toLowerCase(Locale.ROOT)
+				: "screen.map_art_included.editor.pixel_hint";
 			SlateTheme.drawText(
 				graphics,
 				this.font,
@@ -741,17 +741,17 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 			tooltip.add(Component.literal(blockId + " • MapColor #" + hoveredColorId).withStyle(ChatFormatting.GRAY));
 			int extraCount = hoveredEntry.availableBlocks().size() - 1;
 			if (extraCount > 0) {
-				tooltip.add(Component.translatable("screen.mapartincluded.editor.tooltip_alternatives", extraCount).withStyle(ChatFormatting.DARK_GRAY));
+				tooltip.add(Component.translatable("screen.map_art_included.editor.tooltip_alternatives", extraCount).withStyle(ChatFormatting.DARK_GRAY));
 			}
 			graphics.setComponentTooltipForNextFrame(this.font, tooltip, mouseX, mouseY);
 			return;
 		}
 
 		if (hoveredColorId > 0 && MapColorPalette.getARGB(hoveredColorId, MapColor.Brightness.NORMAL, 0) != 0) {
-			SlateTheme.drawText(graphics, this.font, SlateTheme.ellipsize(this.font, Component.translatable("screen.mapartincluded.editor.hover_excluded", hoveredColorId), maxW), x, y + 2, SlateTheme.TEXT_MUTED);
-			graphics.setComponentTooltipForNextFrame(this.font, List.of(Component.translatable("screen.mapartincluded.editor.tooltip_excluded", hoveredColorId).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+			SlateTheme.drawText(graphics, this.font, SlateTheme.ellipsize(this.font, Component.translatable("screen.map_art_included.editor.hover_excluded", hoveredColorId), maxW), x, y + 2, SlateTheme.TEXT_MUTED);
+			graphics.setComponentTooltipForNextFrame(this.font, List.of(Component.translatable("screen.map_art_included.editor.tooltip_excluded", hoveredColorId).withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
 		} else {
-			SlateTheme.drawText(graphics, this.font, SlateTheme.ellipsize(this.font, Component.translatable("screen.mapartincluded.editor.hover_hint"), maxW), x, y + 2, SlateTheme.TEXT_MUTED);
+			SlateTheme.drawText(graphics, this.font, SlateTheme.ellipsize(this.font, Component.translatable("screen.map_art_included.editor.hover_hint"), maxW), x, y + 2, SlateTheme.TEXT_MUTED);
 		}
 	}
 
@@ -987,7 +987,7 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 				return;
 			}
 		}
-		this.session.statusMessage = Component.translatable("screen.mapartincluded.editor.status_unsupported_file");
+		this.session.statusMessage = Component.translatable("screen.map_art_included.editor.status_unsupported_file");
 	}
 
 	// =========================================================================
@@ -1014,14 +1014,14 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 	}
 
 	private void updatePreviewTexture(MapArtConversionResult result) {
-		this.previewTexture = uploadTexture(this.previewTexture, PREVIEW_TEXTURE_ID, "mapartincluded_preview", result.width(), result.height(), result.copyPreviewArgb());
+		this.previewTexture = uploadTexture(this.previewTexture, PREVIEW_TEXTURE_ID, "map_art_included_preview", result.width(), result.height(), result.copyPreviewArgb());
 	}
 
 	private void updateBeforeTexture(PixelImage image) {
 		if (image == null) {
 			return;
 		}
-		this.beforeTexture = uploadTexture(this.beforeTexture, BEFORE_TEXTURE_ID, "mapartincluded_before", image.width(), image.height(), image.copyPixels());
+		this.beforeTexture = uploadTexture(this.beforeTexture, BEFORE_TEXTURE_ID, "map_art_included_before", image.width(), image.height(), image.copyPixels());
 	}
 
 	private DynamicTexture uploadTexture(DynamicTexture existing, Identifier texId, String debugName, int w, int h, int[] argb) {
@@ -1070,8 +1070,8 @@ public class MapArtEditorScreen extends Screen implements EditorPanelHost {
 	private Component getViewToggleLabel() {
 		return Component.translatable(
 			this.session.showPalettePreview
-				? "screen.mapartincluded.editor.view_palette"
-				: "screen.mapartincluded.editor.view_art"
+				? "screen.map_art_included.editor.view_palette"
+				: "screen.map_art_included.editor.view_art"
 		);
 	}
 

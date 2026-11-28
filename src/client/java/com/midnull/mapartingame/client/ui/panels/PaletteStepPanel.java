@@ -55,7 +55,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y,
 			tabW,
 			18,
-			Component.translatable("screen.mapartincluded.palette.tab_colors", session.activePalette.size(), host.allVanillaColors().size()),
+			Component.translatable("screen.map_art_included.palette.tab_colors", session.activePalette.size(), host.allVanillaColors().size()),
 			button -> {
 				session.paletteTab = PaletteTab.COLORS;
 				host.rebuildWidgets();
@@ -67,7 +67,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y,
 			w - tabW - 4,
 			18,
-			Component.translatable("screen.mapartincluded.palette.tab_supports"),
+			Component.translatable("screen.map_art_included.palette.tab_supports"),
 			button -> {
 				session.paletteTab = PaletteTab.SUPPORTS;
 				host.rebuildWidgets();
@@ -89,7 +89,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			Arrays.asList(BlockPalettePreset.values()),
 			session.selectedPreset,
 			preset -> Component.translatable(
-				"screen.mapartincluded.editor.preset_button",
+				"screen.map_art_included.editor.preset_button",
 				Component.translatable(preset.getTranslationKey()),
 				session.activePalette.size()
 			),
@@ -111,7 +111,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			18,
 			Arrays.asList(TargetGameVersion.values()),
 			session.targetVersion,
-			ver -> Component.translatable("screen.mapartincluded.palette.version_button", ver.id()),
+			ver -> Component.translatable("screen.map_art_included.palette.version_button", ver.id()),
 			ver -> Component.literal(ver.id()),
 			ver -> {
 				host.controller().applyTargetVersion(ver);
@@ -119,7 +119,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 				host.rebuildWidgets();
 			},
 			host::toggleDropdown
-		).withTooltip(Component.translatable("screen.mapartincluded.palette.version.tooltip")));
+		).withTooltip(Component.translatable("screen.map_art_included.palette.version.tooltip")));
 
 		int filterW = (w - 6) / 3;
 		host.addWidget(new SlateButton(
@@ -127,7 +127,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y + 44,
 			filterW,
 			18,
-			Component.translatable("screen.mapartincluded.palette.filter_no_falling"),
+			Component.translatable("screen.map_art_included.palette.filter_no_falling"),
 			button -> {
 				host.controller().toggleExcludeFalling();
 				host.syncTextures();
@@ -140,7 +140,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y + 44,
 			filterW,
 			18,
-			Component.translatable("screen.mapartincluded.palette.filter_no_liquid"),
+			Component.translatable("screen.map_art_included.palette.filter_no_liquid"),
 			button -> {
 				host.controller().toggleExcludeLiquid();
 				host.syncTextures();
@@ -154,7 +154,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y + 44,
 			w - (filterW + 3) * 2,
 			18,
-			Component.translatable(allEnabled ? "screen.mapartincluded.palette.disable_all" : "screen.mapartincluded.palette.enable_all"),
+			Component.translatable(allEnabled ? "screen.map_art_included.palette.disable_all" : "screen.map_art_included.palette.enable_all"),
 			button -> {
 				host.controller().toggleAllPaletteColors(host.allVanillaColors());
 				host.syncTextures();
@@ -222,7 +222,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			SlateTheme.drawText(
 				graphics,
 				font,
-				SlateTheme.ellipsize(font, Component.translatable("screen.mapartincluded.palette.color_off", color.id), maxW),
+				SlateTheme.ellipsize(font, Component.translatable("screen.map_art_included.palette.color_off", color.id), maxW),
 				labelX,
 				y + (h - 8) / 2,
 				SlateTheme.TEXT_DISABLED
@@ -255,7 +255,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y,
 			w,
 			22,
-			Component.translatable("screen.mapartincluded.palette.support_block", session.supportBlock.getName()),
+			Component.translatable("screen.map_art_included.palette.support_block", session.supportBlock.getName()),
 			b -> {
 				session.pickerTarget = PickerTarget.SUPPORT_BLOCK;
 				session.blockSearchQuery = "";
@@ -268,7 +268,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y + 26,
 			w,
 			22,
-			Component.translatable("screen.mapartincluded.palette.noob_block", session.noobLineBlock.getName()),
+			Component.translatable("screen.map_art_included.palette.noob_block", session.noobLineBlock.getName()),
 			b -> {
 				session.pickerTarget = PickerTarget.NOOB_LINE_BLOCK;
 				session.blockSearchQuery = "";
@@ -283,7 +283,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			20,
 			Arrays.asList(SupportMode.values()),
 			session.supportMode,
-			mode -> Component.translatable("screen.mapartincluded.editor.support_mode_button", Component.translatable(mode.getTranslationKey())),
+			mode -> Component.translatable("screen.map_art_included.editor.support_mode_button", Component.translatable(mode.getTranslationKey())),
 			mode -> Component.translatable(mode.getTranslationKey()),
 			mode -> {
 				session.supportMode = mode;
@@ -315,7 +315,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			20,
 			Arrays.asList(StaircaseHeightLimit.values()),
 			session.heightLimit,
-			limit -> Component.translatable("screen.mapartincluded.editor.height_limit_button", Component.translatable(limit.getTranslationKey())),
+			limit -> Component.translatable("screen.map_art_included.editor.height_limit_button", Component.translatable(limit.getTranslationKey())),
 			limit -> Component.translatable(limit.getTranslationKey()),
 			limit -> {
 				session.heightLimit = limit;
@@ -345,11 +345,11 @@ public final class PaletteStepPanel implements EditorStepPanel {
 		EditorSessionState session = host.session();
 		Component title = switch (session.pickerTarget) {
 			case MAP_COLOR -> Component.translatable(
-				"screen.mapartincluded.picker.color_title",
+				"screen.map_art_included.picker.color_title",
 				session.editingMapColor != null ? session.editingMapColor.id : 0
 			);
-			case SUPPORT_BLOCK -> Component.translatable("screen.mapartincluded.picker.support_title");
-			case NOOB_LINE_BLOCK -> Component.translatable("screen.mapartincluded.picker.noob_title");
+			case SUPPORT_BLOCK -> Component.translatable("screen.map_art_included.picker.support_title");
+			case NOOB_LINE_BLOCK -> Component.translatable("screen.map_art_included.picker.noob_title");
 			case NONE -> Component.empty();
 		};
 
@@ -358,7 +358,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y,
 			58,
 			18,
-			Component.translatable("screen.mapartincluded.nav.back"),
+			Component.translatable("screen.map_art_included.nav.back"),
 			b -> {
 				session.pickerTarget = PickerTarget.NONE;
 				host.rebuildWidgets();
@@ -382,7 +382,7 @@ public final class PaletteStepPanel implements EditorStepPanel {
 			y + 22,
 			w,
 			18,
-			Component.translatable("screen.mapartincluded.search_blocks_hint"),
+			Component.translatable("screen.map_art_included.search_blocks_hint"),
 			true
 		);
 		searchBox.setValue(session.blockSearchQuery);
@@ -497,8 +497,8 @@ public final class PaletteStepPanel implements EditorStepPanel {
 	private static Component noobLineLabel(EditorSessionState session) {
 		return Component.translatable(
 			session.includeNoobLine
-				? "screen.mapartincluded.editor.noob_line_on"
-				: "screen.mapartincluded.editor.noob_line_off"
+				? "screen.map_art_included.editor.noob_line_on"
+				: "screen.map_art_included.editor.noob_line_off"
 		);
 	}
 }

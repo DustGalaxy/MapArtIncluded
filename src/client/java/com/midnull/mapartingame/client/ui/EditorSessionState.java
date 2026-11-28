@@ -57,7 +57,7 @@ public final class EditorSessionState {
 		}
 
 		public String translationKey() {
-			return "screen.mapartincluded.editor.tool." + this.id;
+			return "screen.map_art_included.editor.tool." + this.id;
 		}
 	}
 
@@ -215,7 +215,7 @@ public final class EditorSessionState {
 		this.baseConversion = null;
 		this.finalResult = null;
 		this.voxelGrid = null;
-		this.statusMessage = Component.translatable("screen.mapartincluded.editor.status_drop_hint");
+		this.statusMessage = Component.translatable("screen.map_art_included.editor.status_drop_hint");
 	}
 
 	public static String formatStackSummary(int count) {

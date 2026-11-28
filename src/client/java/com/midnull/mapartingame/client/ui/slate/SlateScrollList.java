@@ -120,7 +120,7 @@ public final class SlateScrollList<T> extends AbstractWidget {
 		int innerH = Math.max(4, getHeight() - 4);
 
 		if (this.items.isEmpty()) {
-			String empty = SlateTheme.ellipsize(Minecraft.getInstance().font, Component.translatable("screen.mapartincluded.list.empty"), innerW);
+			String empty = SlateTheme.ellipsize(Minecraft.getInstance().font, Component.translatable("screen.map_art_included.list.empty"), innerW);
 			SlateTheme.drawCenteredText(
 				graphics,
 				Minecraft.getInstance().font,

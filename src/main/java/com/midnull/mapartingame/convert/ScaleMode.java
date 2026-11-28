@@ -19,7 +19,7 @@ public enum ScaleMode {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapartincluded.editor.scale." + this.id;
+		return "screen.map_art_included.editor.scale." + this.id;
 	}
 
 	public ScaleMode next() {

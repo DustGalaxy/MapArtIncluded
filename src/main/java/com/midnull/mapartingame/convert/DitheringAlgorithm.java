@@ -22,7 +22,7 @@ public enum DitheringAlgorithm {
 	}
 
 	public String getTranslationKey() {
-		return "screen.mapartincluded.editor.dithering." + this.id;
+		return "screen.map_art_included.editor.dithering." + this.id;
 	}
 
 	public DitheringAlgorithm next() {

@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'mapartincluded'
+rootProject.name = 'map_art_included'

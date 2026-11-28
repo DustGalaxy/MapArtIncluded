@@ -42,7 +42,7 @@ public final class ExportStepPanel implements EditorStepPanel {
 			y,
 			w,
 			18,
-			Component.translatable("screen.mapartincluded.export.filename_hint"),
+			Component.translatable("screen.map_art_included.export.filename_hint"),
 			false
 		);
 		nameBox.setValue(session.exportFileName);
@@ -66,8 +66,8 @@ public final class ExportStepPanel implements EditorStepPanel {
 			18,
 			Component.translatable(
 				session.overwriteExisting && session.loadedSchematicPath != null
-					? "screen.mapartincluded.export.mode_overwrite"
-					: "screen.mapartincluded.export.mode_new"
+					? "screen.map_art_included.export.mode_overwrite"
+					: "screen.map_art_included.export.mode_new"
 			),
 			b -> {
 				if (session.loadedSchematicPath != null) {
@@ -75,8 +75,8 @@ public final class ExportStepPanel implements EditorStepPanel {
 					b.setSelected(session.overwriteExisting);
 					b.setMessage(Component.translatable(
 						session.overwriteExisting
-							? "screen.mapartincluded.export.mode_overwrite"
-							: "screen.mapartincluded.export.mode_new"
+							? "screen.map_art_included.export.mode_overwrite"
+							: "screen.map_art_included.export.mode_new"
 					));
 				}
 			}
@@ -89,7 +89,7 @@ public final class ExportStepPanel implements EditorStepPanel {
 			y + 22,
 			w - halfW - 4,
 			18,
-			Component.translatable("screen.mapartincluded.export.copy_materials"),
+			Component.translatable("screen.map_art_included.export.copy_materials"),
 			b -> host.copyMaterialsToClipboard()
 		));
 
@@ -130,9 +130,9 @@ public final class ExportStepPanel implements EditorStepPanel {
 			y + 66,
 			zipBtnW,
 			18,
-			Component.translatable("screen.mapartincluded.export.zip_tiles"),
+			Component.translatable("screen.map_art_included.export.zip_tiles"),
 			b -> host.exportTiledZip()
-		).withTooltip(Component.translatable("screen.mapartincluded.export.zip_tiles.tooltip")));
+		).withTooltip(Component.translatable("screen.map_art_included.export.zip_tiles.tooltip")));
 
 		SlateButton tileModeBtn = new SlateButton(
 			x + zipBtnW + formatW + 6,
@@ -144,7 +144,7 @@ public final class ExportStepPanel implements EditorStepPanel {
 				session.tileHeightMode = session.tileHeightMode.next();
 				b.setMessage(Component.translatable(session.tileHeightMode.translationKey()));
 			}
-		).withTooltip(Component.translatable("screen.mapartincluded.export.tile_height.tooltip"));
+		).withTooltip(Component.translatable("screen.map_art_included.export.tile_height.tooltip"));
 		tileModeBtn.active = !"png".equals(session.tileZipFormatId);
 
 		host.addWidget(new SlateDropdown<>(
@@ -171,7 +171,7 @@ public final class ExportStepPanel implements EditorStepPanel {
 			18,
 			Arrays.asList(StaircaseHeightLimit.values()),
 			session.heightLimit,
-			limit -> Component.translatable("screen.mapartincluded.editor.height_limit_button", Component.translatable(limit.getTranslationKey())),
+			limit -> Component.translatable("screen.map_art_included.editor.height_limit_button", Component.translatable(limit.getTranslationKey())),
 			limit -> Component.translatable(limit.getTranslationKey()),
 			limit -> {
 				session.heightLimit = limit;

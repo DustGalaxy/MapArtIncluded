@@ -231,7 +231,7 @@ public enum UiTheme {
 	}
 
 	public String translationKey() {
-		return "screen.mapartincluded.theme." + this.id;
+		return "screen.map_art_included.theme." + this.id;
 	}
 
 	public int panelBg() {

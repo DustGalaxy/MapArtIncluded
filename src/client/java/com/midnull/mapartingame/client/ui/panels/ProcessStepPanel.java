@@ -42,7 +42,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			y,
 			tabW,
 			18,
-			Component.translatable("screen.mapartincluded.process.tab_adjust"),
+			Component.translatable("screen.map_art_included.process.tab_adjust"),
 			button -> {
 				session.processTab = ProcessTab.ADJUST;
 				host.rebuildWidgets();
@@ -54,7 +54,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			y,
 			w - tabW - 4,
 			18,
-			Component.translatable("screen.mapartincluded.process.tab_pixels"),
+			Component.translatable("screen.map_art_included.process.tab_pixels"),
 			button -> {
 				session.processTab = ProcessTab.PIXELS;
 				session.compareBeforeAfter = false;
@@ -78,7 +78,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			List.of(Boolean.TRUE, Boolean.FALSE),
 			session.staircaseMode,
 			stair -> modeLabel(stair),
-			stair -> Component.translatable(stair ? "screen.mapartincluded.editor.mode.staircase" : "screen.mapartincluded.editor.mode.flat"),
+			stair -> Component.translatable(stair ? "screen.map_art_included.editor.mode.staircase" : "screen.map_art_included.editor.mode.flat"),
 			stair -> {
 				session.staircaseMode = stair;
 				if (!stair && !session.brushShade.isMapTransparent()) {
@@ -102,7 +102,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			18,
 			Arrays.asList(DitheringAlgorithm.values()),
 			session.dithering,
-			algo -> Component.translatable("screen.mapartincluded.editor.dithering_button", Component.translatable(algo.getTranslationKey())),
+			algo -> Component.translatable("screen.map_art_included.editor.dithering_button", Component.translatable(algo.getTranslationKey())),
 			algo -> Component.translatable(algo.getTranslationKey()),
 			algo -> {
 				session.dithering = algo;
@@ -119,7 +119,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			18,
 			Arrays.asList(ColorMetric.values()),
 			session.colorMetric,
-			metric -> Component.translatable("screen.mapartincluded.editor.metric_button", Component.translatable(metric.getTranslationKey())),
+			metric -> Component.translatable("screen.map_art_included.editor.metric_button", Component.translatable(metric.getTranslationKey())),
 			metric -> Component.translatable(metric.getTranslationKey()),
 			metric -> {
 				session.colorMetric = metric;
@@ -180,7 +180,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			sliderY,
 			w,
 			22,
-			Component.translatable("screen.mapartincluded.editor.dither_strength"),
+			Component.translatable("screen.map_art_included.editor.dither_strength"),
 			0.0,
 			1.0,
 			0.05,
@@ -199,7 +199,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				sliderY + 24,
 				w,
 				22,
-				Component.translatable("screen.mapartincluded.editor.brightness"),
+				Component.translatable("screen.map_art_included.editor.brightness"),
 				-1.0,
 				1.0,
 				0.05,
@@ -219,7 +219,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				sliderY + 48,
 				w,
 				22,
-				Component.translatable("screen.mapartincluded.editor.contrast"),
+				Component.translatable("screen.map_art_included.editor.contrast"),
 				-1.0,
 				1.0,
 				0.05,
@@ -239,7 +239,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				sliderY + 72,
 				w,
 				22,
-				Component.translatable("screen.mapartincluded.editor.saturation"),
+				Component.translatable("screen.map_art_included.editor.saturation"),
 				-1.0,
 				1.0,
 				0.05,
@@ -282,11 +282,11 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			18,
 			List.of(0, 1, 2),
 			session.brushRadius,
-			radius -> Component.translatable("screen.mapartincluded.editor.brush_size", radius * 2 + 1),
-			radius -> Component.translatable("screen.mapartincluded.editor.brush_size.option", radius * 2 + 1, radius * 2 + 1),
+			radius -> Component.translatable("screen.map_art_included.editor.brush_size", radius * 2 + 1),
+			radius -> Component.translatable("screen.map_art_included.editor.brush_size.option", radius * 2 + 1, radius * 2 + 1),
 			radius -> session.brushRadius = radius,
 			host::toggleDropdown
-		).withTooltip(Component.translatable("screen.mapartincluded.editor.brush_size.tooltip")));
+		).withTooltip(Component.translatable("screen.map_art_included.editor.brush_size.tooltip")));
 
 		SlateDropdown<MapColor.Brightness> shadeDropdown = new SlateDropdown<>(
 			x + thirdW + 3,
@@ -295,7 +295,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			18,
 			List.of(MapColor.Brightness.LOW, MapColor.Brightness.NORMAL, MapColor.Brightness.HIGH),
 			session.brushShade.brightness(),
-			brightness -> Component.translatable("screen.mapartincluded.editor.brush_shade", shadeShortLabel(brightness)),
+			brightness -> Component.translatable("screen.map_art_included.editor.brush_shade", shadeShortLabel(brightness)),
 			ProcessStepPanel::shadeShortLabel,
 			nextB -> {
 				if (session.staircaseMode && !session.brushShade.isMapTransparent()) {
@@ -308,7 +308,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				}
 			},
 			host::toggleDropdown
-		).withTooltip(Component.translatable("screen.mapartincluded.editor.brush_shade.tooltip"));
+		).withTooltip(Component.translatable("screen.map_art_included.editor.brush_shade.tooltip"));
 		shadeDropdown.active = session.staircaseMode && !session.brushShade.isMapTransparent();
 		host.addWidget(shadeDropdown);
 
@@ -317,28 +317,28 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			y + 21,
 			w - (thirdW + 3) * 2,
 			18,
-			Component.translatable("screen.mapartincluded.editor.preview_zoom_btn", String.format(Locale.ROOT, "%.1fx", session.previewZoom)),
+			Component.translatable("screen.map_art_included.editor.preview_zoom_btn", String.format(Locale.ROOT, "%.1fx", session.previewZoom)),
 			b -> {
 				session.previewZoom = 1.0;
 				session.previewPanX = 0.0;
 				session.previewPanY = 0.0;
-				b.setMessage(Component.translatable("screen.mapartincluded.editor.preview_zoom_btn", "1.0x"));
+				b.setMessage(Component.translatable("screen.map_art_included.editor.preview_zoom_btn", "1.0x"));
 			}
-		).withTooltip(Component.translatable("screen.mapartincluded.editor.preview_zoom_btn.tooltip")));
+		).withTooltip(Component.translatable("screen.map_art_included.editor.preview_zoom_btn.tooltip")));
 
 		SlateButton undoBtn = new SlateButton(
 			x,
 			y + 42,
 			thirdW,
 			18,
-			Component.translatable("screen.mapartincluded.editor.undo", session.editLayer.undoDepth()),
+			Component.translatable("screen.map_art_included.editor.undo", session.editLayer.undoDepth()),
 			b -> {
 				if (host.controller().performUndo()) {
 					host.syncTextures();
 					host.rebuildWidgets();
 				}
 			}
-		).withTooltip(Component.translatable("screen.mapartincluded.editor.undo.tooltip"));
+		).withTooltip(Component.translatable("screen.map_art_included.editor.undo.tooltip"));
 		undoBtn.active = session.editLayer.canUndo();
 		host.addWidget(undoBtn);
 
@@ -347,14 +347,14 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			y + 42,
 			thirdW,
 			18,
-			Component.translatable("screen.mapartincluded.editor.redo", session.editLayer.redoDepth()),
+			Component.translatable("screen.map_art_included.editor.redo", session.editLayer.redoDepth()),
 			b -> {
 				if (host.controller().performRedo()) {
 					host.syncTextures();
 					host.rebuildWidgets();
 				}
 			}
-		).withTooltip(Component.translatable("screen.mapartincluded.editor.redo.tooltip"));
+		).withTooltip(Component.translatable("screen.map_art_included.editor.redo.tooltip"));
 		redoBtn.active = session.editLayer.canRedo();
 		host.addWidget(redoBtn);
 
@@ -363,13 +363,13 @@ public final class ProcessStepPanel implements EditorStepPanel {
 			y + 42,
 			w - (thirdW + 3) * 2,
 			18,
-			Component.translatable("screen.mapartincluded.editor.clear_edits", session.editLayer.overrideCount()),
+			Component.translatable("screen.map_art_included.editor.clear_edits", session.editLayer.overrideCount()),
 			b -> {
 				host.controller().clearAllEdits();
 				host.syncTextures();
 				host.rebuildWidgets();
 			}
-		).withTooltip(Component.translatable("screen.mapartincluded.editor.clear_edits.tooltip"));
+		).withTooltip(Component.translatable("screen.map_art_included.editor.clear_edits.tooltip"));
 		clearBtn.active = session.editLayer.overrideCount() > 0;
 		host.addWidget(clearBtn);
 
@@ -377,23 +377,23 @@ public final class ProcessStepPanel implements EditorStepPanel {
 		SlateButton activeBrushBtn;
 		if (session.brushShade.isAir()) {
 			activeBrushLabel = Component.translatable(
-				"screen.mapartincluded.editor.active_brush_simple",
-				Component.translatable("screen.mapartincluded.editor.empty_block")
+				"screen.map_art_included.editor.active_brush_simple",
+				Component.translatable("screen.map_art_included.editor.empty_block")
 			);
 			activeBrushBtn = new SlateButton(x, y + 64, w, 20, activeBrushLabel, b -> {})
 				.withCheckerboardIcon(true)
 				.withLeftAlignedText();
 		} else if (session.brushShade.isMapTransparent()) {
 			activeBrushLabel = Component.translatable(
-				"screen.mapartincluded.editor.active_brush_simple",
-				Component.translatable("screen.mapartincluded.editor.glass_block")
+				"screen.map_art_included.editor.active_brush_simple",
+				Component.translatable("screen.map_art_included.editor.glass_block")
 			);
 			activeBrushBtn = new SlateButton(x, y + 64, w, 20, activeBrushLabel, b -> {})
 				.withIcon(new ItemStack(session.brushShade.block()))
 				.withLeftAlignedText();
 		} else {
 			activeBrushLabel = Component.translatable(
-				"screen.mapartincluded.editor.active_brush",
+				"screen.map_art_included.editor.active_brush",
 				session.brushShade.block().getName(),
 				shadeShortLabel(session.brushShade.brightness())
 			);
@@ -473,7 +473,7 @@ public final class ProcessStepPanel implements EditorStepPanel {
 				}
 			}
 			Component label = Component.translatable(
-				cutout.isAir() ? "screen.mapartincluded.editor.empty_block" : "screen.mapartincluded.editor.glass_block"
+				cutout.isAir() ? "screen.map_art_included.editor.empty_block" : "screen.map_art_included.editor.glass_block"
 			);
 			int maxW = Math.max(12, w - (textX - x) - 8);
 			SlateTheme.drawText(graphics, font, SlateTheme.ellipsize(font, label, maxW), textX, y + (h - 8) / 2, SlateTheme.TEXT_PRIMARY);
@@ -503,29 +503,29 @@ public final class ProcessStepPanel implements EditorStepPanel {
 	private static Component modeLabel(boolean staircase) {
 		return Component.translatable(
 			staircase
-				? "screen.mapartincluded.editor.mode_staircase"
-				: "screen.mapartincluded.editor.mode_flat"
+				? "screen.map_art_included.editor.mode_staircase"
+				: "screen.map_art_included.editor.mode_flat"
 		);
 	}
 
 	private static Component denoiseLabel(EditorSessionState session) {
 		return Component.translatable(
 			session.denoiseJpeg
-				? "screen.mapartincluded.editor.denoise_on"
-				: "screen.mapartincluded.editor.denoise_off"
+				? "screen.map_art_included.editor.denoise_on"
+				: "screen.map_art_included.editor.denoise_off"
 		);
 	}
 
 	private static Component compareLabel(EditorSessionState session) {
 		return Component.translatable(
 			session.compareBeforeAfter
-				? "screen.mapartincluded.editor.compare_on"
-				: "screen.mapartincluded.editor.compare_off"
+				? "screen.map_art_included.editor.compare_on"
+				: "screen.map_art_included.editor.compare_off"
 		);
 	}
 
 	private static Component shadeShortLabel(MapColor.Brightness brightness) {
-		return Component.translatable("screen.mapartincluded.editor.shade." + brightness.name().toLowerCase(Locale.ROOT));
+		return Component.translatable("screen.map_art_included.editor.shade." + brightness.name().toLowerCase(Locale.ROOT));
 	}
 
 	private static Component formatSignedPercent(double val) {

@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "mapartincluded",
+	"id": "map_art_included",
 	"version": "${version}",
-	"name": "MapArtIncluded",
+	"name": "Map Art Included",
 	"description": "In-game MapArt editor and schematic exporter: 5-step wizard, 6 UI themes, CIEDE2000 & dithering, pixel editor, .litematic/.nbt/.png and 1x1 tiled .zip export.",
 	"authors": [
 		"Midnull"
@@ -13,7 +13,7 @@
 		"issues": "https://github.com/DustGalaxy/MapArtIncluded/issues"
 	},
 	"license": "MIT",
-	"icon": "assets/mapartincluded/icon.png",
+	"icon": "assets/map_art_included/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"main": [
@@ -24,9 +24,9 @@
 		]
 	},
 	"mixins": [
-		"mapartincluded.mixins.json",
+		"map_art_included.mixins.json",
 		{
-			"config": "mapartincluded.client.mixins.json",
+			"config": "map_art_included.client.mixins.json",
 			"environment": "client"
 		}
 	],
