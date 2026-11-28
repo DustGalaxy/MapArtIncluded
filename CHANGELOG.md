@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-11-28
+
+- **Unified 7-Theme UI (`Classic MC` Added)**: Added the `Classic MC` light vanilla-grey theme alongside `Dark Slate`, `Obsidian`, `Light Paper`, `Vanilla MC`, `Forest Emerald`, and `Amethyst Dusk`, with live color swatches in the theme dropdown and `TEXT_SHADOW` polarity handling.
+- **Custom `10×10` Pixel-Art Icon Atlas (`ui_icons.png`)**: Replaced ASCII glyphs (`x`, `v`, `^`, `>`, `+`, `-`) with crisp 1:1 tinted pixel-art icons across step tabs, Pixel Edit tools (`Pan`, `Brush`, `Pick`, `Erase`), `Undo`/`Redo`/`Clear`, search/clear inputs, checkboxes, and navigation/export buttons.
+- **Compact Layout & Client GameTest**: Added responsive compact-height guards (`427×240`) so panels never overflow, and wired `MapArtClientGameTest` (`runClientGameTest`) with automated theme/step verification.
+
 ## 1.0.1 — 2026-11-28
 
 - **3D Branding & Transparent Banner**: Replaced placeholder icon with a custom Blockbench 3D `Map Art Included` icon (`512×512`) and added a transparent 3D title banner (`docs/banner.png`) in `README.md`.
